@@ -235,16 +235,20 @@
     INDIR W_MobileMenu_ActiveScreen
     IMMED $1F
     CMP_EQ
-    OR
+    AND
     INDIR W_MobileMenu_ActiveScreen
     IMMED $20
     CMP_EQ
-    OR
+    AND
     IMMED $0
-    CMP_EQ
+    CMP_NEQ
     JMPT .clear_list_window
     JMP .list_window_ready
 .clear_list_window
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $9
+    CMP_EQ
+    JMPT .list_window_ready
     ARFREE
     NPREF WINCLR
     POPALL
@@ -271,13 +275,13 @@
     INDIR W_MobileMenu_ActiveScreen
     IMMED $1F
     CMP_EQ
-    OR
+    AND
     INDIR W_MobileMenu_ActiveScreen
     IMMED $20
     CMP_EQ
-    OR
+    AND
     IMMED $0
-    CMP_EQ
+    CMP_NEQ
     JMPT .configure_list_cursor
     ARFREE
     INDIR W_MobileMenu_ActiveScreen
@@ -315,13 +319,13 @@
     INDIR W_MobileMenu_ActiveScreen
     IMMED $1F
     CMP_EQ
-    OR
+    AND
     INDIR W_MobileMenu_ActiveScreen
     IMMED $20
     CMP_EQ
-    OR
+    AND
     IMMED $0
-    CMP_EQ
+    CMP_NEQ
     JMPT .show_list_window
     INDIR $17F
     IMMED $2
@@ -532,9 +536,9 @@
     INDIR W_MobileMenu_ActiveScreen
     IMMED $1F
     CMP_EQ
-    OR
+    AND
     IMMED $0
-    CMP_EQ
+    CMP_NEQ
     JMPT .original_server_preview
     INDIR $15D
     INDIR $7A
@@ -975,9 +979,23 @@
     NPREF WINCLR
     POPALL
     ARFREE
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $9
+    CMP_NEQ
+    JMPT .ordinary_empty_list
+    IMMED $30
+    IMMED $6F
+    VWFENABLE
+    DB STR_127_BugListEmpty
+    PRINT
+    POPALL
+    VWFDISABLE
+    JMP .empty_list_ready
+.ordinary_empty_list
     DB STR_F2_696
     NPREF PRINT
     POPALL
+.empty_list_ready
     ARFREE
     IMMED $0
     NPREF UO $F9
@@ -1137,6 +1155,17 @@
     POPALL
 
 .sub_f2_7df
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $9
+    CMP_NEQ
+    JMPT .original_species_page
+    ARFREE
+    INDIR $7A
+    INDIR $451
+    VWFPAGE
+    POPALL
+    RET
+.original_species_page
     INDIR W_MobileMenu_ActiveScreen
     IMMED $20
     CMP_NEQ
@@ -1394,6 +1423,10 @@
     RET
 
 .sub_f2_9d1
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $20
+    CMP_NEQ
+    JMPT .original_species_name
     ARFREE
     INDIR $173
     IMMED $600
@@ -1429,9 +1462,9 @@
     INDIR W_MobileMenu_ActiveScreen
     IMMED $1F
     CMP_EQ
-    OR
+    AND
     IMMED $0
-    CMP_EQ
+    CMP_NEQ
     JMPT .print_original_server_name
     RET
 .print_original_server_name

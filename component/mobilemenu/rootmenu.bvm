@@ -327,14 +327,16 @@ MobileMenu_PrimaryScreenLogic: ;$206
     OR
     STR
     
-    IMMED $1
+    IMMED $2
     IMMED $10
     SCRCURS
     IMMED $1D0
     IMMED $1D7
     VWFENABLE
+    IMMED $8
+    IMMED $28
     DB STR_127_Mobile
-    PRINT
+    VWFCENTER
     ARFREE
     POPALL
     VWFDISABLE
@@ -351,17 +353,6 @@ MobileMenu_PrimaryScreenLogic: ;$206
     POPALL
     VWFDISABLE
 
-    IMMED $9
-    IMMED $11
-    SCRCURS
-    IMMED $1D8
-    IMMED $1DF
-    VWFENABLE
-    DB STR_127_Money
-    PRINT
-    ARFREE
-    POPALL
-    VWFDISABLE
     
     INDIR W_LCDC_SetAttrVal
     INDIR W_LCDC_SetAttrVal
@@ -409,6 +400,8 @@ MobileMenu_PrimaryScreenLogic: ;$206
     IMMED $0
     STR
     POPALL
+    JAL .load_primary_help
+    NPREF POPALL
     INDIR $15
     IMMED $215
     STR
@@ -498,17 +491,13 @@ MobileMenu_PrimaryScreenLogic: ;$206
     IMMED $0
     STR
     POPALL
-
-.draw_primary_menu_description
-    INDIR W_WindowManager_ContentsAttributes
-    IMMED $2
-    IMMED $4
-    OR
-    IMMED $10
-    OR
+    INDIR $179
+    IMMED $FFFF
     STR
     POPALL
-    INDIR W_MainScript_PortraitID
+
+.draw_primary_menu_description
+    INDIR $177
     INDIR $15D
     IMMED $4
     MUL
@@ -516,149 +505,52 @@ MobileMenu_PrimaryScreenLogic: ;$206
     ADD
     STR
     POPALL
-    ARFREE
-    NPREF TMAPSAV
-    POPALL
-    ARFREE
-    NPREF WINCLR
-    POPALL
-    
-    IMMED $1B0
-    IMMED $1D0
-    VWFENABLE
-    
-    INDIR W_MainScript_PortraitID
-    IMMED $0
-    CMP_NEQ
-    JMPT .check_items_selected ;$3c2
-    ARFREE
-    DB STR_127_3A1
-    NPREF PRINT
-    POPALL
-    JMP .printing_done ;$531
-
-.check_items_selected
-    INDIR W_MainScript_PortraitID
-    IMMED $1
-    CMP_NEQ
-    JMPT .check_party_selected ;$3ec
-    ARFREE
-    DB STR_127_3CE
-    NPREF PRINT
-    POPALL
-    JMP .printing_done ;$531
-
-.check_party_selected
-    INDIR W_MainScript_PortraitID
-    IMMED $2
-    CMP_NEQ
-    JMPT .check_zukan_selected ;$419
-    ARFREE
-    DB STR_127_3F8
-    NPREF PRINT
-    POPALL
-    JMP .printing_done ;$531
-
-.check_zukan_selected
-    INDIR W_MainScript_PortraitID
-    IMMED $3
-    CMP_NEQ
-    JMPT .check_profile_selected ;$448
-    ARFREE
-    DB STR_127_425
-    NOP
-    NOP
-    NPREF PRINT
-    POPALL
-    JMP .printing_done ;$531
-
-.check_profile_selected
-    INDIR W_MainScript_PortraitID
+    INDIR $177
     IMMED $4
     CMP_NEQ
-    JMPT .check_bug_sensor_selected ;$492
+    JMPT .check_sensor_help
     PRED $460
     IMMED $1
-    CMP_NEQ
-    JMPT .user_profile_unavailable ;$47f
-
-.user_profile_available
-    ARFREE
-    DB STR_127_45F
-    NPREF PRINT
-    POPALL
-    JMP .done_with_profile ;$48f
-
-.user_profile_unavailable
-    ARFREE
-    DB STR_127_480
-    PRINT
-    POPALL
-
-.done_with_profile
-    JMP .printing_done ;$531
-
-.check_bug_sensor_selected
-    INDIR W_MainScript_PortraitID
-    IMMED $5
-    CMP_NEQ
-    JMPT .check_options_selected ;$4e2
-    PRED $22
-    IMMED $1
-    CMP_NEQ
-    JMPT .bug_sensor_off ;$4c5
-
-.bug_sensor_off
-    ARFREE
-    DB STR_127_4A9
-    NPREF PRINT
-    POPALL
-    JMP .done_with_bug_sensor ;$4df
-
-.bug_sensor_off
-    ARFREE
-    DB STR_127_4C6
-    NPREF PRINT
-    POPALL
-
-.done_with_bug_sensor
-    JMP .printing_done ;$531
-
-.check_options_selected
-    INDIR W_MainScript_PortraitID
-    IMMED $6
-    CMP_NEQ
-    JMPT .check_close_selected ;$512
-    ARFREE
-    DB STR_127_4EE
-    NOP
-    NOP
-    NOP
-    NOP
-    NPREF PRINT
-    POPALL
-    JMP .printing_done ;$531
-
-.check_close_selected
-    INDIR W_MainScript_PortraitID
-    IMMED $7
-    CMP_NEQ
-    JMPT .printing_done ;$531
-    ARFREE
-    DB STR_127_51E
-    NPREF PRINT
-    POPALL
-
-.printing_done
-    VWFDISABLE
-    
-    ARFREE
-    NPREF UO $85
-    POPALL
-    INDIR W_WindowManager_ContentsAttributes
-    IMMED $0
+    CMP_EQ
+    JMPT .primary_help_key_ready
+    INDIR $177
+    IMMED $9
     STR
     POPALL
+    JMP .primary_help_key_ready
+.check_sensor_help
+    INDIR $177
+    IMMED $5
+    CMP_NEQ
+    JMPT .primary_help_key_ready
+    PRED $22
+    IMMED $1
+    CMP_EQ
+    JMPT .primary_help_key_ready
+    INDIR $177
+    IMMED $8
+    STR
+    POPALL
+.primary_help_key_ready
+    INDIR $177
+    INDIR $179
+    CMP_EQ
+    JMPT .primary_help_ready
+    ARFREE
+    IMMED $1
+    INDIR $177
+    IMMED $12
+    ADD
+    IMMED $2
+    IMMED $A
+    IMMED $E
+    TMAPPAIR
+    POPALL
+    INDIR $179
+    INDIR $177
+    STR
+    POPALL
+.primary_help_ready
     INDIR $17B
     ARFREE
     NPREF SPRINPUT
@@ -683,6 +575,14 @@ MobileMenu_PrimaryScreenLogic: ;$206
     INDIR W_MobileMenu_ActiveScreen
     IMMED $1
     STR
+    POPALL
+    INDIR W_MainScript_PortraitID
+    IMMED $0
+    STR
+    POPALL
+    ARFREE
+    NPREF FARCALL $CD
+    POPALL
     POPALL
     ARFREE
     NPREF FARCALL $127
@@ -720,6 +620,14 @@ MobileMenu_PrimaryScreenLogic: ;$206
     INDIR W_MobileMenu_ActiveScreen
     IMMED $B
     STR
+    POPALL
+    INDIR W_MainScript_PortraitID
+    IMMED $0
+    STR
+    POPALL
+    ARFREE
+    NPREF FARCALL $CD
+    POPALL
     POPALL
     ARFREE
     NPREF FARCALL $127
@@ -766,6 +674,14 @@ MobileMenu_PrimaryScreenLogic: ;$206
     IMMED $E
     STR
     POPALL
+    INDIR W_MainScript_PortraitID
+    IMMED $0
+    STR
+    POPALL
+    ARFREE
+    NPREF FARCALL $CD
+    POPALL
+    POPALL
     ARFREE
     NPREF FARCALL $127
     POPALL
@@ -804,6 +720,14 @@ MobileMenu_PrimaryScreenLogic: ;$206
     INDIR W_MobileMenu_ActiveScreen
     IMMED $9
     STR
+    POPALL
+    INDIR W_MainScript_PortraitID
+    IMMED $0
+    STR
+    POPALL
+    ARFREE
+    NPREF FARCALL $CD
+    POPALL
     POPALL
     ARFREE
     NPREF FARCALL $127
@@ -845,6 +769,14 @@ MobileMenu_PrimaryScreenLogic: ;$206
     INDIR W_MobileMenu_ActiveScreen
     IMMED $11
     STR
+    POPALL
+    INDIR W_MainScript_PortraitID
+    IMMED $0
+    STR
+    POPALL
+    ARFREE
+    NPREF FARCALL $CD
+    POPALL
     POPALL
     ARFREE
     NPREF FARCALL $127
@@ -920,6 +852,14 @@ MobileMenu_PrimaryScreenLogic: ;$206
     IMMED $12
     STR
     POPALL
+    INDIR W_MainScript_PortraitID
+    IMMED $0
+    STR
+    POPALL
+    ARFREE
+    NPREF FARCALL $CD
+    POPALL
+    POPALL
     ARFREE
     NPREF FARCALL $127
     POPALL
@@ -973,6 +913,65 @@ MobileMenu_PrimaryScreenLogic: ;$206
 
 .loopback
     JMP .input_loop ;$239
+
+.load_primary_help
+    ARFREE
+    IMMED $FF8
+    IMMED $0
+    IMMED $80
+    IMMED $8800
+    IMMED $0
+    VWFLOAD
+    POPALL
+    ARFREE
+    IMMED $FF8
+    IMMED $80
+    IMMED $18
+    IMMED $9680
+    IMMED $0
+    VWFLOAD
+    POPALL
+    ARFREE
+    IMMED $FF8
+    IMMED $98
+    IMMED $18
+    IMMED $9300
+    IMMED $1
+    VWFLOAD
+    POPALL
+    ARFREE
+    IMMED $FF8
+    IMMED $B0
+    IMMED $10
+    IMMED $9400
+    IMMED $0
+    VWFLOAD
+    POPALL
+    ARFREE
+    IMMED $FF8
+    IMMED $C0
+    IMMED $18
+    IMMED $9600
+    IMMED $1
+    VWFLOAD
+    POPALL
+    ARFREE
+    IMMED $FF8
+    IMMED $D8
+    IMMED $18
+    IMMED $9500
+    IMMED $0
+    VWFLOAD
+    POPALL
+    ARFREE
+    IMMED $FF9
+    IMMED $0
+    IMMED $12
+    IMMED $0
+    IMMED $8
+    TILELD
+    POPALL
+    RET
 
 .sub_127_7b6
     INDIR $17D
@@ -6734,6 +6733,14 @@ MobileMenu_ZukanManagementLogic:
     NPREF FARCALL $F1
     POPALL
     POPALL
+    ARFREE
+    IMMED $FF7
+    IMMED $C2
+    IMMED $29
+    IMMED $8870
+    IMMED $0
+    VWFLOAD
+    POPALL
     INDIR W_WindowManager_ContentsAttributes
     IMMED $2
     IMMED $4
@@ -6753,9 +6760,14 @@ MobileMenu_ZukanManagementLogic:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $90
+    IMMED $93
+    VWFENABLE
     INDIR $472
-    NPREF UO $4D
+    IMMED $88
+    VWFNUMR
     POPALL
+    VWFDISABLE
     JAL sub_127_3611 ;$3611
     NPREF POPALL
     ARFREE
@@ -6765,9 +6777,14 @@ MobileMenu_ZukanManagementLogic:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $94
+    IMMED $97
+    VWFENABLE
     INDIR $473
-    NPREF UO $4D
+    IMMED $88
+    VWFNUMR
     POPALL
+    VWFDISABLE
     INDIR $448
     IMMED $6
     STR
@@ -9403,6 +9420,14 @@ sub_127_49ce:
     NPREF FARCALL $F1
     POPALL
     POPALL
+    ARFREE
+    IMMED $FF7
+    IMMED $0
+    IMMED $61
+    IMMED $8870
+    IMMED $0
+    VWFLOAD
+    POPALL
     INDIR W_MainScript_PortraitID
     IMMED $3
     STR
@@ -9422,8 +9447,12 @@ sub_127_49ce:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $50
+    IMMED $5F
+    VWFENABLE
     NPREF PRNICK
     POPALL
+    VWFDISABLE
     JAL sub_127_3611 ;$3611
     NPREF POPALL
     ARFREE
@@ -9437,7 +9466,7 @@ sub_127_49ce:
     NPREF UO $4D
     POPALL
     ARFREE
-    IMMED $7
+    IMMED $8
     ENOP $2D
     IMMED $8
     NPREF SCRCURS
@@ -9453,15 +9482,28 @@ sub_127_49ce:
     STR
     POPALL
     ARFREE
-    IMMED $7
+    IMMED $9
     ENOP $2D
     IMMED $9
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $90
+    IMMED $97
+    FWFENABLE
     INDIR $414
-    NPREF UO $4D
+    INDIR $414
+    IMMED $2710
+    CMP_GEQ
+    JMPT .experience_five_digits
+    IMMED $60
+    JMP .experience_right_edge
+.experience_five_digits
+    IMMED $68
+.experience_right_edge
+    VWFNUMR
     POPALL
+    VWFDISABLE
     INDIR $173
     INDIR $402
     IMMED $FF
@@ -9491,11 +9533,26 @@ sub_127_49ce:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $98
+    IMMED $9F
+    FWFENABLE
     INDIR W_MainScript_WindowXPos
     IMMED $1
     ADD
-    NPREF UO $4D
+    INDIR W_MainScript_WindowXPos
+    IMMED $1
+    ADD
+    IMMED $2710
+    CMP_GEQ
+    JMPT .remaining_five_digits
+    IMMED $60
+    JMP .remaining_right_edge
+.remaining_five_digits
+    IMMED $68
+.remaining_right_edge
+    VWFNUMR
     POPALL
+    VWFDISABLE
 
 .sub_127_4ae7
     INDIR $73
@@ -9508,6 +9565,9 @@ sub_127_49ce:
     IMMED $C
     NPREF SCRCURS
     POPALL
+    IMMED $68
+    IMMED $77
+    VWFENABLE
     INDIR W_MainScript_PortraitID
     INDIR $402
     IMMED $100
@@ -9519,7 +9579,7 @@ sub_127_49ce:
     CMP_NEQ
     JMPT .sub_127_4b1e ;$4b1e
     ARFREE
-    DB STR_127_4B15
+    DB STR_127_UserClassB
     NPREF PRINT
     POPALL
     JMP .sub_127_4b3a ;$4b3a
@@ -9530,18 +9590,19 @@ sub_127_49ce:
     CMP_NEQ
     JMPT .sub_127_4b33 ;$4b33
     ARFREE
-    DB STR_127_4B2A
+    DB STR_127_UserClassA
     NPREF PRINT
     POPALL
     JMP .sub_127_4b3a ;$4b3a
 
 .sub_127_4b33
     ARFREE
-    DB STR_127_4B34
+    DB STR_127_UserClassS
     NPREF PRINT
     POPALL
 
 .sub_127_4b3a
+    VWFDISABLE
     ARFREE
     IMMED $0
     NPREF UO $F9
@@ -9644,68 +9705,76 @@ MobileMenu_OptionsManagementLogic:
     NPREF FARCALL $F1
     POPALL
     POPALL
+    ARFREE
+    IMMED $FF7
+    IMMED $61
+    IMMED $61
+    IMMED $8870
+    IMMED $0
+    VWFLOAD
+    POPALL
+    INDIR $179
+    IMMED $FFFF
+    STR
+    POPALL
+    INDIR $17A
+    IMMED $FFFF
+    STR
+    POPALL
 
 .sub_127_4c09
-    ARFREE
-    IMMED $B
-    ENOP $2D
-    IMMED $3
-    NPREF SCRCURS
-    POPALL
     PRED $1F
-    IMMED $1
-    CMP_NEQ
-    JMPT .sub_127_4c2b ;$4c2b
-    ARFREE
-    DB STR_127_4C20
-    NPREF PRINT
-    POPALL
-    JMP .sub_127_4c34 ;$4c34
-
-.sub_127_4c2b
-    ARFREE
-    DB STR_127_4C2C
-    NPREF PRINT
-    POPALL
-
-.sub_127_4c34
+    INDIR $179
+    CMP_EQ
+    JMPT .animation_value_ready
     ARFREE
     IMMED $B
-    ENOP $2D
-    IMMED $6
-    NPREF SCRCURS
+    IMMED $13
+    PRED $1F
+    SUB
+    IMMED $B
+    IMMED $3
+    IMMED $4
+    IMMED $1
+    TMAPCOPY
     POPALL
+    INDIR $179
+    PRED $1F
+    STR
+    POPALL
+.animation_value_ready
+    INDIR W_WindowManager_ContentsTextSpeed
+    INDIR $17A
+    CMP_EQ
+    JMPT .sub_127_4c81
+    ARFREE
+    IMMED $B
     INDIR W_WindowManager_ContentsTextSpeed
     IMMED $4
     CMP_GEQ
-    JMPT .sub_127_4c56 ;$4c56
-    ARFREE
-    DB STR_127_4C4B
-    NPREF PRINT
-    POPALL
-    JMP .sub_127_4c81 ;$4c81
-
-.sub_127_4c56
+    JMPT .cache_medium_speed
+    IMMED $14
+    JMP .speed_row_ready
+.cache_medium_speed
     INDIR W_WindowManager_ContentsTextSpeed
     IMMED $4
     CMP_NEQ
-    JMPT .sub_127_4c6d ;$4c6d
-    ARFREE
-    DB STR_127_4C62
-    NPREF PRINT
-    POPALL
-    JMP .sub_127_4c81 ;$4c81
-
-.sub_127_4c6d
-    INDIR W_WindowManager_ContentsTextSpeed
+    JMPT .cache_slow_speed
+    IMMED $15
+    JMP .speed_row_ready
+.cache_slow_speed
+    IMMED $16
+.speed_row_ready
+    IMMED $B
+    IMMED $6
     IMMED $4
-    CMP_LEQ
-    JMPT .sub_127_4c81 ;$4c81
-    ARFREE
-    DB STR_127_4C79
-    NPREF PRINT
+    IMMED $1
+    TMAPCOPY
     POPALL
-
+    INDIR $17A
+    INDIR W_WindowManager_ContentsTextSpeed
+    STR
+    POPALL
 .sub_127_4c81
     ARFREE
     IMMED $2

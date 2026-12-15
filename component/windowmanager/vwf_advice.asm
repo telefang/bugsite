@@ -1366,6 +1366,212 @@ WindowManager_ADVICE_OpVWFCACHE::
     jr nz, .clearComposition
     ret
 
+WindowManager_ADVICE_OpVWFLOAD::
+    ldh a, [REG_SVBK]
+    push af
+    ldh a, [REG_VBK]
+    push af
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    REPT 4
+        sla c
+        rl b
+    ENDR
+    push bc
+    call BugVM_PopTypedData
+    ld a, 1
+    ldh [REG_SVBK], a
+    ld de, $D000
+    call PatchSupport_ReadWholeFile
+    pop hl
+    ld a, h
+    add $D0
+    ld h, a
+    pop bc
+    ld a, c
+    pop de
+    pop bc
+    push af
+    ld a, c
+    ldh [REG_VBK], a
+    pop af
+    ld b, a
+    di
+.waitVisible
+    ldh a, [REG_LY]
+    cp 144
+    jr nc, .waitVisible
+.waitVBlank
+    ldh a, [REG_LY]
+    cp 144
+    jr c, .waitVBlank
+    ld a, h
+    ldh [$FF51], a
+    ld a, l
+    ldh [$FF52], a
+    ld a, d
+    and $1F
+    ldh [$FF53], a
+    ld a, e
+    ldh [$FF54], a
+    ld a, b
+    dec a
+    ldh [$FF55], a
+.copyDone
+    pop af
+    ldh [REG_VBK], a
+    pop af
+    ldh [REG_SVBK], a
+    ei
+    ret
+
+WindowManager_ADVICE_OpVWFCENTER::
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    ld h, b
+    ld l, c
+    pop de
+    pop bc
+    ldh a, [REG_SVBK]
+    push af
+    push bc
+    push hl
+    push de
+    ld a, 2
+    ldh [REG_SVBK], a
+    ld h, b
+    ld l, c
+    ld b, 0
+.measure
+    ld a, [hli]
+    and a
+    jr z, .measured
+    call WindowManager_ADVICE_GetMetricsWidth
+    add b
+    ld b, a
+    jr .measure
+.measured
+    pop de
+    ld a, e
+    sub b
+    jr nc, .fits
+    xor a
+.fits
+    srl a
+    ld e, a
+    pop hl
+    ld a, l
+    add e
+    ld b, a
+    and 7
+    ld [W_WindowManager_CompositionShift], a
+    ld a, b
+    srl a
+    srl a
+    srl a
+    ld [W_LCDC_PokeTileX], a
+    ld a, [W_WindowManager_CompositionBackground]
+    ld d, a
+    ld a, [W_WindowManager_CompositionBackground + 1]
+    ld e, a
+    ld hl, W_WindowManager_CompositionArea
+    ld b, 16
+.clear
+    ld a, d
+    ld [hli], a
+    ld a, e
+    ld [hli], a
+    dec b
+    jr nz, .clear
+    pop bc
+    call WindowManager_PrintText
+    pop af
+    ldh [REG_SVBK], a
+    ret
+
+WindowManager_ADVICE_OpTMAPPAIR::
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    pop hl
+    call WindowManager_ADVICE_OpTMAPCOPY.tileAddress
+    push hl
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    pop hl
+    call WindowManager_ADVICE_OpTMAPCOPY.tileAddress
+    pop de
+    pop bc
+    ldh a, [REG_VBK]
+    push af
+    di
+.waitVisible
+    ldh a, [REG_LY]
+    cp 144
+    jr nc, .waitVisible
+.waitVBlank
+    ldh a, [REG_LY]
+    cp 144
+    jr c, .waitVBlank
+    xor a
+.bankLoop
+    ldh [REG_VBK], a
+    push af
+    push bc
+    push hl
+    push de
+    ld b, 2
+.rowLoop
+    push bc
+    push hl
+    push de
+.columnLoop
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec c
+    jr nz, .columnLoop
+    pop de
+    pop hl
+    pop bc
+    ld a, l
+    add 16
+    ld l, a
+    jr nc, .sourceReady
+    inc h
+.sourceReady
+    ld a, e
+    add 64
+    ld e, a
+    jr nc, .destinationReady
+    inc d
+.destinationReady
+    dec b
+    jr nz, .rowLoop
+    pop de
+    pop hl
+    pop bc
+    pop af
+    inc a
+    cp 2
+    jr nz, .bankLoop
+.copyDone
+    pop af
+    ldh [REG_VBK], a
+    ei
+    ret
+
 WindowManager_ADVICE_OpVWFNUMR::
     call BugVM_PopTypedData
     push bc
@@ -1488,6 +1694,9 @@ WindowManager_ADVICE_OpVWFBUG::
     ret
 
 WindowManager_ADVICE_OpVWFPAGE::
+    ld a, [W_MobileMenu_ActiveScreen]
+    cp 9
+    jp z, WindowManager_ADVICE_BugListPage
     call BugVM_PopTypedData
     push bc
     call BugVM_PopTypedData
@@ -1701,6 +1910,267 @@ WindowManager_ADVICE_OpVWFPAGE::
     pop bc
     ret
 
+WindowManager_ADVICE_BugListPage::
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    ld d, c
+    pop bc
+    ld e, c
+    ldh a, [REG_SVBK]
+    push af
+    ldh a, [REG_VBK]
+    push af
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, d
+    ld [W_BugList_Page], a
+    ld a, e
+    ld [W_BugList_Count], a
+    xor a
+    ld [W_BugList_Row], a
+.row
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_BugList_Count]
+    ld b, a
+    ld a, [W_BugList_Row]
+    cp b
+    jp nc, .blank
+    ld b, a
+    ld a, [W_BugList_Page]
+    add b
+    ld h, 0
+    ld l, a
+    add hl, hl
+    ld a, h
+    add $D0
+    ld h, a
+    ld a, 3
+    ldh [REG_SVBK], a
+    ld a, [hl]
+    ld c, a
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, c
+    ld [W_BugList_Species], a
+    ld h, 0
+    ld l, a
+    REPT 6
+        add hl, hl
+    ENDR
+    ld d, h
+    ld e, l
+    ld hl, $C300
+    ld a, 4
+.numberPart
+    push af
+    push de
+    push hl
+    ld bc, M_MobileMenu_BugListNumbers
+    call PatchSupport_ReadBugFSFile
+    pop de
+    ld hl, W_PatchUtils_FileBuffer
+    ld b, 16
+.numberBytes
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .numberBytes
+    ld h, d
+    ld l, e
+    pop de
+    ld a, e
+    add 16
+    ld e, a
+    jr nc, .numberOffsetReady
+    inc d
+.numberOffsetReady
+    pop af
+    dec a
+    jr nz, .numberPart
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld hl, $C300
+    ld de, $D000
+    ld b, 64
+.numberCopy
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .numberCopy
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_BugList_Species]
+    ld c, a
+    ld b, 0
+    ld hl, $3CF0
+    add hl, bc
+    ld b, h
+    ld c, l
+    call BugVM_ReadPredicateArray
+    ld a, b
+    or c
+    jr nz, .markerReady
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld hl, $D030
+    ld b, 16
+    ld a, $FF
+.blankMarker
+    ld [hli], a
+    dec b
+    jr nz, .blankMarker
+.markerReady
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_BugList_Species]
+    ld l, a
+    and $80
+    rlca
+    add LOW(M_AccessPoint_SalvageNames)
+    ld c, a
+    ld b, HIGH(M_AccessPoint_SalvageNames)
+    ld a, l
+    and $7F
+    ld h, 0
+    ld l, a
+    REPT 7
+        add hl, hl
+    ENDR
+    ld d, h
+    ld e, l
+    ld hl, $D080
+    call PatchSupport_CacheBugName
+    jr .upload
+.blank
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld hl, $D000
+    ld b, 0
+    ld a, $FF
+.blankBytes
+    ld [hli], a
+    dec b
+    jr nz, .blankBytes
+.upload
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_BugList_Row]
+    add $8B
+    ld h, a
+    ld l, $80
+    xor a
+    ldh [REG_VBK], a
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld de, $D000
+    di
+.waitVisible
+    ldh a, [REG_LY]
+    cp 144
+    jr nc, .waitVisible
+.waitVBlank
+    ldh a, [REG_LY]
+    cp 144
+    jr c, .waitVBlank
+    ld a, 3
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+    ld l, 0
+    ld de, $D080
+    ld a, 7
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_BugList_Row]
+    ld c, a
+    add 9
+    ld h, 0
+    ld l, a
+    REPT 5
+        add hl, hl
+    ENDR
+    ld a, h
+    add $98
+    ld h, a
+    ld a, l
+    add 2
+    ld l, a
+    ld a, c
+    swap a
+    add $B8
+    ld b, a
+    push hl
+    ld c, 3
+.numberTiles
+    ld a, b
+    ld [hli], a
+    inc b
+    dec c
+    jr nz, .numberTiles
+    ld a, b
+    sub 11
+    ld b, a
+    ld c, 8
+.nameTiles
+    ld a, b
+    ld [hli], a
+    inc b
+    dec c
+    jr nz, .nameTiles
+    ld a, l
+    add 3
+    ld l, a
+    ld a, b
+    add 3
+    ld [hl], a
+    pop hl
+    ld a, 1
+    ldh [REG_VBK], a
+    ld a, 7
+    ld b, 11
+.textAttributes
+    ld [hli], a
+    dec b
+    jr nz, .textAttributes
+    ld a, l
+    add 3
+    ld l, a
+    ld a, 7
+    ld [hl], a
+    ld a, [W_BugList_Row]
+    and a
+    jr nz, .rowDone
+    ld hl, $9921
+    ld de, 32
+    ld b, 5
+.clearCursors
+    xor a
+    ldh [REG_VBK], a
+    ld [hl], $D6
+    inc a
+    ldh [REG_VBK], a
+    ld [hl], $0C
+    add hl, de
+    dec b
+    jr nz, .clearCursors
+.rowDone
+    ei
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld hl, W_BugList_Row
+    inc [hl]
+    ld a, [hl]
+    cp 5
+    jp c, .row
+    pop af
+    ldh [REG_VBK], a
+    pop af
+    ldh [REG_SVBK], a
+    ret
+
 WindowManager_ADVICE_END::
 
 SECTION "WindowManager Cached Bug Names", WRAMX[$D000], BANK[4]
@@ -1716,3 +2186,7 @@ W_WindowManager_CacheSize: ds 1
 W_WindowManager_CacheSkip: ds 1
 W_WindowManager_CacheLastName: ds $10
 W_WindowManager_CacheLastLevel: ds 1
+W_BugList_Page: ds 1
+W_BugList_Count: ds 1
+W_BugList_Row: ds 1
+W_BugList_Species: ds 1

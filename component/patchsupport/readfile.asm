@@ -128,3 +128,13 @@ PatchSupport_CacheBugName::
     pop af
     ldh [REG_SVBK], a
     ret
+
+
+SECTION "Patch Utils Read Whole File", ROM0[$3DA0]
+PatchSupport_ReadWholeFile::
+    ldh a, [H_System_CurrentROMBank]
+    push af
+    call $3696
+    pop af
+    rst 0
+    ret
