@@ -6,3 +6,4 @@ DEF M_WindowManager_CompositionStateInitialized EQU 1
 DEF M_WindowManager_CompositionStateFirstTileDirty EQU 2
 DEF M_WindowManager_CompositionStateSecondTileDirty EQU 4
 DEF M_WindowManager_CompositionStateTileOrderReverse EQU 8
+DEF M_AccessPoint_SalvageNames EQU $FFA

@@ -77,3 +77,54 @@ PatchSupport_ReadBugFSFile::
     
     ret
 PatchSupport_ReadBugFSFile_END::
+
+SECTION "Patch Utils Cached Bug Name", ROM0[$00B9]
+PatchSupport_CacheBugName::
+    ldh a, [REG_SVBK]
+    push af
+    ldh a, [H_System_CurrentROMBank]
+    push af
+    push hl
+    call BugFS_IndexDirectory
+    ld a, [hli]
+    ld b, a
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a
+    add hl, de
+    ld a, $40
+    add h
+    ld h, a
+    bit 7, h
+    jr z, .sourceReady
+    res 7, h
+    set 6, h
+    inc b
+.sourceReady
+    ld d, h
+    ld e, l
+    pop hl
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld a, b
+    rst 0
+    ld b, $80
+.copy
+    bit 7, d
+    jr z, .read
+    res 7, d
+    set 6, d
+    ldh a, [H_System_CurrentROMBank]
+    inc a
+    rst 0
+.read
+    ld a, [de]
+    ld [hli], a
+    inc de
+    dec b
+    jr nz, .copy
+    pop af
+    rst 0
+    pop af
+    ldh [REG_SVBK], a
+    ret

@@ -190,3 +190,13 @@ $(BUILD_DIR)/%.bfsasm: %.bfs $$($$*_dep)
 	@echo "Building BugFS filesystem" $<
 	@mkdir -p $(dir $@)
 	@$(PYTHON) utilities/bfsbuild.py $< $@ --basedir=$(BUILD_DIR) --basedir=.
+
+$(BUILD_DIR)/versions/%/component/accesspoint/salvage_names.bin: versions/%/script/monsters.csv $(BUILD_DIR)/component/mainscript/themes/normal/font_vwf.2bpp $(BUILD_DIR)/component/mainscript/themes/normal/metrics.metrics script/charmap.txt utilities/menu_bug_names.py
+	@mkdir -p $(dir $@)
+	@$(PYTHON) utilities/menu_bug_names.py $< $(BUILD_DIR)/component/mainscript/themes/normal/font_vwf.2bpp $(BUILD_DIR)/component/mainscript/themes/normal/metrics.metrics script/charmap.txt $@
+
+$(BUILD_DIR)/versions/%/component/accesspoint/salvage_names_low.bin: $(BUILD_DIR)/versions/%/component/accesspoint/salvage_names.bin
+	@$(PYTHON) -c 'import sys; from pathlib import Path; Path(sys.argv[2]).write_bytes(Path(sys.argv[1]).read_bytes()[:16384])' $< $@
+
+$(BUILD_DIR)/versions/%/component/accesspoint/salvage_names_high.bin: $(BUILD_DIR)/versions/%/component/accesspoint/salvage_names.bin
+	@$(PYTHON) -c 'import sys; from pathlib import Path; Path(sys.argv[2]).write_bytes(Path(sys.argv[1]).read_bytes()[16384:])' $< $@

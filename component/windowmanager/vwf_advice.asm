@@ -236,10 +236,17 @@ WindowManager_ADVICE_ComposeCharacter::
     push de
     push bc
     push af
+    ld a, [W_WindowManager_CompositionState]
+    bit 6, a
+    jr z, .variableFont
+    ld bc, $202
+    jr .fontReady
+.variableFont
     ld a, [W_WindowManager_CompositionFont]
     ld c, a
     ld a, [W_WindowManager_CompositionFont + 1]
     ld b, a
+.fontReady
     
     pop af
     add $80 ;tiles are stored 'backwards', for the sake of tile text mode
@@ -481,6 +488,15 @@ WindowManager_ADVICE_NewlineSegment::
 ;RETURNS:
 ; A = Pixel width of character.
 WindowManager_ADVICE_GetMetricsWidth::
+    push af
+    ld a, [W_WindowManager_CompositionState]
+    bit 6, a
+    jr z, .variableWidth
+    pop af
+    ld a, 8
+    ret
+.variableWidth
+    pop af
     push de
     push bc
     push af
@@ -820,6 +836,13 @@ WindowManager_ADVICE_OpVWFENABLE::
     
     ret
     
+WindowManager_ADVICE_OpFWFENABLE::
+    call WindowManager_ADVICE_OpVWFENABLE
+    ld a, [W_WindowManager_CompositionState]
+    or $40
+    ld [W_WindowManager_CompositionState], a
+    ret
+
 ;Disable use of the VWF.
 ;If the user of this opcode plans to use tiletext soon, and has used a VWF ring
 ;buffer overlapping the tiletext tile range, then they must reload the FWF font
@@ -947,7 +970,7 @@ WindowManager_ADVICE_OpTMAPCOPY::
     cp 1
     jr nz, .waitVisible
     ld a, c
-    cp 4
+    cp 15
     jr nc, .waitVisible
     push bc
     ld a, d
@@ -965,12 +988,30 @@ WindowManager_ADVICE_OpTMAPCOPY::
     cp 129
     jr nc, .useVBlank
     ld b, a
+    ld a, c
+    cp 7
+    jr c, .waitOutsideRow
+    push hl
+    add a
+    add 4
+    ld c, a
+    add 8
+    ld h, a
+.waitOutsideWideRow
+    ldh a, [REG_LY]
+    sub b
+    add c
+    cp h
+    jr c, .waitOutsideWideRow
+    pop hl
+    jr .outsideRowReady
 .waitOutsideRow
     ldh a, [REG_LY]
     sub b
     add 16
     cp 24
     jr c, .waitOutsideRow
+.outsideRowReady
     pop bc
     xor a
 .smallBankLoop
@@ -1308,6 +1349,13 @@ WindowManager_ADVICE_OpVWFCACHE::
     ld [W_WindowManager_CompositionShift], a
     pop af
     or $11
+    ld b, a
+    ld a, c
+    cp $40
+    ld a, b
+    jr nz, .cacheFontReady
+    or $40
+.cacheFontReady
     ld [W_WindowManager_CompositionState], a
     ld hl, W_WindowManager_CompositionArea
     ld b, $20
@@ -1316,6 +1364,127 @@ WindowManager_ADVICE_OpVWFCACHE::
     ld [hli], a
     dec b
     jr nz, .clearComposition
+    ret
+
+WindowManager_ADVICE_OpVWFNUMR::
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    ld d, b
+    ld e, c
+    ld hl, $C300
+    call $0E0E
+    ldh a, [REG_SVBK]
+    push af
+    ld a, BANK(W_WindowManager_CompositionState)
+    ldh [REG_SVBK], a
+    ld hl, $C300
+.skipPadding
+    ld a, [hli]
+    cp $20
+    jr z, .skipPadding
+    dec hl
+    push hl
+    ld b, 0
+.measure
+    ld a, [hli]
+    and a
+    jr z, .measured
+    call WindowManager_ADVICE_GetMetricsWidth
+    add b
+    ld b, a
+    jr .measure
+.measured
+    ld d, b
+    pop bc
+    pop af
+    pop hl
+    push af
+    push bc
+    ld a, l
+    sub d
+    ld b, a
+    and 7
+    ld [W_WindowManager_CompositionShift], a
+    ld a, b
+    srl a
+    srl a
+    srl a
+    ld [W_LCDC_PokeTileX], a
+    ld a, [W_WindowManager_CompositionBackground]
+    ld d, a
+    ld a, [W_WindowManager_CompositionBackground + 1]
+    ld e, a
+    ld hl, W_WindowManager_CompositionArea
+    REPT 16
+        ld a, d
+        ld [hli], a
+        ld a, e
+        ld [hli], a
+    ENDR
+    pop bc
+    call WindowManager_PrintText
+    pop af
+    ldh [REG_SVBK], a
+    ret
+
+WindowManager_ADVICE_OpVWFBUG::
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    ld h, 0
+    ld l, c
+    add hl, hl
+    ld a, h
+    add $D0
+    ld h, a
+    pop bc
+    ld b, c
+    ld c, 0
+    ld a, b
+    and a
+    ret z
+.copyName
+    ld a, 3
+    ldh [REG_SVBK], a
+    ld a, [hl]
+    push bc
+    push hl
+    push af
+    ld h, 0
+    ld l, c
+    REPT 7
+        add hl, hl
+    ENDR
+    ld a, h
+    add $D0
+    ld h, a
+    pop af
+    push hl
+    ld l, a
+    and $80
+    rlca
+    add LOW(M_AccessPoint_SalvageNames)
+    ld c, a
+    ld a, l
+    and $7F
+    ld h, 0
+    ld l, a
+    REPT 7
+        add hl, hl
+    ENDR
+    ld d, h
+    ld e, l
+    pop hl
+    ld b, HIGH(M_AccessPoint_SalvageNames)
+    call PatchSupport_CacheBugName
+    pop hl
+    inc hl
+    inc hl
+    pop bc
+    inc c
+    dec b
+    jr nz, .copyName
     ret
 
 WindowManager_ADVICE_OpVWFPAGE::
@@ -1388,7 +1557,12 @@ WindowManager_ADVICE_OpVWFPAGE::
 .namesDone
     pop bc
     push bc
+    ld a, [$CC40]
+    cp $20
     ld a, 6
+    jr nz, .nameRowCountReady
+    dec a
+.nameRowCountReady
     sub b
     jr z, .levelsReady
     ld b, a
@@ -1407,6 +1581,9 @@ WindowManager_ADVICE_OpVWFPAGE::
     dec b
     jr nz, .blankNames
 .levelsReady
+    ld a, [$CC40]
+    cp $20
+    jr z, .cursorReady
     pop bc
     push bc
     ld d, 0
@@ -1471,11 +1648,22 @@ WindowManager_ADVICE_OpVWFPAGE::
     ld c, a
     ld b, 6
     ld hl, $9907
+    ld a, [$CC40]
+    cp $20
+    jr nz, .cursorOriginReady
+    dec b
+    ld hl, $9887
+.cursorOriginReady
     ld de, $20
 .cursorRow
     xor a
     ldh [REG_VBK], a
+    ld a, [$CC40]
+    cp $20
     ld a, 6
+    jr nz, .cursorRowCountReady
+    dec a
+.cursorRowCountReady
     sub b
     cp c
     ld a, $20
