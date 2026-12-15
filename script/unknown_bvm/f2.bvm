@@ -343,6 +343,15 @@
     JMPT .show_list_window
     JMP .list_window_shown
 .show_list_window
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $7
+    CMP_NEQ
+    JMPT .original_list_window
+    ARFREE
+    VWFPAGE
+    POPALL
+    JMP .list_window_shown
+.original_list_window
     ARFREE
     IMMED $0
     NPREF UO $F9
@@ -1062,6 +1071,10 @@
     JMP .empty_list_ready
 .ordinary_empty_list
     INDIR W_MobileMenu_ActiveScreen
+    IMMED $7
+    CMP_EQ
+    JMPT .empty_chip_list
+    INDIR W_MobileMenu_ActiveScreen
     IMMED $B
     SUB
     IMMED $3
@@ -1073,6 +1086,18 @@
     JMPT .empty_item_list
     DB STR_F2_696
     NPREF PRINT
+    POPALL
+    JMP .empty_list_ready
+.empty_chip_list
+    IMMED $3D4
+    IMMED $3EB
+    VWFENABLE
+    DB STR_127_ItemEmpty
+    PRINT
+    POPALL
+    VWFDISABLE
+    ARFREE
+    VWFPAGE
     POPALL
     JMP .empty_list_ready
 .empty_item_list
@@ -1486,12 +1511,30 @@
     INDIR
     STR
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $7
+    CMP_NEQ
+    JMPT .original_chip_name
+    ARFREE
+    INDIR W_MainScript_WindowXPos
+    IMMED $FF
+    AND
+    INDIR $176
+    VWFBUG
+    POPALL
+    JMP .chip_name_printed
+.original_chip_name
     ARFREE
     INDIR W_MainScript_WindowXPos
     IMMED $FF
     AND
     NPREF PRCHIP
     POPALL
+.chip_name_printed
+    ARFREE
+    VWFDISABLE
+    POPALL
+.chip_name_printed
     INDIR W_MainScript_WindowXPos
     IMMED $500
     INDIR W_MainScript_WindowXPos

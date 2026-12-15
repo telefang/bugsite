@@ -1134,7 +1134,15 @@ MobileMenu_PartyManagementLogic:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3C0
+    IMMED $3C9
+    VWFENABLE
+    POPALL
+    ARFREE
     NPREF PRNICK
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $9
@@ -1290,7 +1298,15 @@ MobileMenu_PartyManagementLogic:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3CA
+    IMMED $3D3
+    VWFENABLE
+    POPALL
+    ARFREE
     NPREF PRNICK
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $9
@@ -1446,7 +1462,15 @@ MobileMenu_PartyManagementLogic:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3D4
+    IMMED $3DD
+    VWFENABLE
+    POPALL
+    ARFREE
     NPREF PRNICK
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $9
@@ -1502,6 +1526,9 @@ MobileMenu_PartyManagementLogic:
     POPALL
 
 .sub_127_bd7
+    ARFREE
+    VWFPAGE
+    POPALL
     INDIR $15
     IMMED $1FE
     STR
@@ -1770,6 +1797,10 @@ sub_127_dbe:
     IMMED $0
     CMP_LEQ
     JMPT .sub_127_e57 ;$e57
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $1E
+    STR
+    POPALL
     ARFREE
     IMMED $C
     ENOP $2D
@@ -1790,12 +1821,23 @@ sub_127_dbe:
     NPREF WINCURS
     POPALL
     ARFREE
+    IMMED $4F0
+    IMMED $4FF
+    VWFENABLE
+    POPALL
+    ARFREE
     DB STR_127_E19
     DB STR_127_E21
     NOP
     DB STR_127_E28
     DB STR_127_E2E
     NPREF WINCHOICE
+    POPALL
+    ARFREE
+    VWFDISABLE
+    POPALL
+    ARFREE
+    VWFPAGE
     POPALL
     ARFREE
     IMMED $0
@@ -1993,6 +2035,9 @@ MobileMenu_CollectionManagementLogic:
     ARFREE
     NPREF FARCALL $DB
     POPALL
+    POPALL
+    ARFREE
+    VWFPAGE
     POPALL
     ARFREE
     IMMED $0
@@ -2344,7 +2389,7 @@ sub_127_1192:
     INDIR $173
     IMMED $64
     CMP_GEQ
-    JMPT .sub_127_12d6 ;$12d6
+    JMPT .stats_max_version
     INDIR W_MainScript_WindowXPos
     ARFREE
     INDIR $173
@@ -2370,7 +2415,22 @@ sub_127_1192:
     NPREF UO $4D
     POPALL
 
+    JMP .sub_127_12d6
+.stats_max_version
+    ARFREE
+    IMMED $8
+    ENOP $2D
+    IMMED $E
+    NPREF SCRCURS
+    POPALL
+    ARFREE
+    IMMED $0
+    NPREF UO $4D
+    POPALL
 .sub_127_12d6
+    ARFREE
+    VWFPAGE
+    POPALL
     INDIR $73
     IMMED $3
     STR
@@ -2573,7 +2633,15 @@ sub_127_13ca:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3C0
+    IMMED $3C9
+    VWFENABLE
+    POPALL
+    ARFREE
     NPREF PRNICK
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $C
@@ -2587,8 +2655,16 @@ sub_127_13ca:
     DIV
     STR
     POPALL
+    ARFREE
+    IMMED $3CA
+    IMMED $3CE
+    VWFENABLE
+    POPALL
     JAL sub_127_509e ;$509e
     NPREF POPALL
+    ARFREE
+    VWFDISABLE
+    POPALL
     ARFREE
     IMMED $C
     ENOP $2D
@@ -2596,10 +2672,18 @@ sub_127_13ca:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3CF
+    IMMED $3D6
+    VWFENABLE
+    POPALL
+    ARFREE
     INDIR $413
     IMMED $FF
     AND
     NPREF PRCHIP
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     RET
 
@@ -3359,6 +3443,9 @@ sub_127_1723:
 
 .sub_127_1a82
     ARFREE
+    VWFPAGE
+    POPALL
+    ARFREE
     IMMED $0
     NPREF UO $F9
     POPALL
@@ -3583,8 +3670,16 @@ sub_127_1b76:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3D7
+    IMMED $3DF
+    VWFENABLE
+    POPALL
+    ARFREE
     INDIR W_MainScript_PortraitID
     NPREF PRMOVE
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $E
@@ -3620,8 +3715,16 @@ sub_127_1b76:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3D7
+    IMMED $3DF
+    VWFENABLE
+    POPALL
+    ARFREE
     DB STR_127_1C87
     NPREF PRINT
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $E
@@ -3662,8 +3765,16 @@ sub_127_1b76:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3E0
+    IMMED $3E8
+    VWFENABLE
+    POPALL
+    ARFREE
     INDIR W_MainScript_PortraitID
     NPREF PRMOVE
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $E
@@ -3699,8 +3810,16 @@ sub_127_1b76:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3E0
+    IMMED $3E8
+    VWFENABLE
+    POPALL
+    ARFREE
     DB STR_127_1D25
     NPREF PRINT
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $E
@@ -3741,8 +3860,16 @@ sub_127_1b76:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3E9
+    IMMED $3F1
+    VWFENABLE
+    POPALL
+    ARFREE
     INDIR W_MainScript_PortraitID
     NPREF PRMOVE
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $E
@@ -3778,8 +3905,16 @@ sub_127_1b76:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3E9
+    IMMED $3F1
+    VWFENABLE
+    POPALL
+    ARFREE
     DB STR_127_1DC3
     NPREF PRINT
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $E
@@ -3820,8 +3955,16 @@ sub_127_1b76:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3F2
+    IMMED $3FA
+    VWFENABLE
+    POPALL
+    ARFREE
     INDIR W_MainScript_PortraitID
     NPREF PRMOVE
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $E
@@ -3857,8 +4000,16 @@ sub_127_1b76:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3F2
+    IMMED $3FA
+    VWFENABLE
+    POPALL
+    ARFREE
     DB STR_127_1E61
     NPREF PRINT
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $E
@@ -3882,6 +4033,9 @@ sub_127_1b76:
     POPALL
 
 .sub_127_1e96
+    ARFREE
+    VWFPAGE
+    POPALL
     INDIR $73
     IMMED $3
     STR
@@ -4397,6 +4551,9 @@ sub_127_1f93:
 
 .sub_127_226c
     ARFREE
+    VWFPAGE
+    POPALL
+    ARFREE
     IMMED $0
     NPREF UO $F9
     POPALL
@@ -4615,7 +4772,15 @@ sub_127_2360:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3C0
+    IMMED $3C9
+    VWFENABLE
+    POPALL
+    ARFREE
     NPREF UO $E4
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $3
@@ -4729,7 +4894,15 @@ sub_127_2360:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3CA
+    IMMED $3D3
+    VWFENABLE
+    POPALL
+    ARFREE
     NPREF PRNAME
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     INDIR $38B
     INDIR $586
@@ -5047,6 +5220,9 @@ sub_127_2360:
 
 .sub_127_2788
     ARFREE
+    VWFPAGE
+    POPALL
+    ARFREE
     IMMED $0
     NPREF UO $F9
     POPALL
@@ -5216,10 +5392,21 @@ sub_127_2868:
     NPREF WINFRAME
     POPALL
     ARFREE
+    IMMED $4F0
+    IMMED $4FF
+    VWFENABLE
+    POPALL
+    ARFREE
     DB STR_127_28D6
     DB STR_127_28DD
     DB STR_127_28E4
     NPREF WINCHOICE
+    POPALL
+    ARFREE
+    VWFDISABLE
+    POPALL
+    ARFREE
+    VWFPAGE
     POPALL
     ARFREE
     INDIR $15D
@@ -5610,8 +5797,22 @@ sub_127_2b9c:
     NPREF WINCLR
     POPALL
     ARFREE
+    IMMED $1D4
+    IMMED $1EF
+    VWFENABLE
+    POPALL
+    ARFREE
     DB STR_127_2C16
     NPREF PRINT
+    POPALL
+    ARFREE
+    VWFDISABLE
+    POPALL
+    INDIR W_LCDC_SetAttrVal
+    INDIR W_LCDC_SetAttrVal
+    IMMED $F7
+    AND
+    STR
     POPALL
     ARFREE
     NPREF WINBRK
@@ -6029,6 +6230,9 @@ sub_127_2f2f:
     STR
     POPALL
     ARFREE
+    NPREF TMAPSAV
+    POPALL
+    ARFREE
     NPREF FARCALL $F1
     POPALL
     POPALL
@@ -6077,7 +6281,15 @@ sub_127_2f2f:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3C0
+    IMMED $3C9
+    VWFENABLE
+    POPALL
+    ARFREE
     NPREF UO $E4
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $10
@@ -6112,8 +6324,16 @@ sub_127_2f2f:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3CA
+    IMMED $3D3
+    VWFENABLE
+    POPALL
+    ARFREE
     INDIR W_MainScript_PortraitID
     NPREF PRMOVE
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $D
@@ -6149,8 +6369,16 @@ sub_127_2f2f:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3CA
+    IMMED $3D3
+    VWFENABLE
+    POPALL
+    ARFREE
     DB STR_127_3069
     NPREF PRINT
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $D
@@ -6191,8 +6419,16 @@ sub_127_2f2f:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3D4
+    IMMED $3DD
+    VWFENABLE
+    POPALL
+    ARFREE
     INDIR W_MainScript_PortraitID
     NPREF PRMOVE
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $D
@@ -6228,8 +6464,16 @@ sub_127_2f2f:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3D4
+    IMMED $3DD
+    VWFENABLE
+    POPALL
+    ARFREE
     DB STR_127_3107
     NPREF PRINT
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $D
@@ -6270,8 +6514,16 @@ sub_127_2f2f:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3DE
+    IMMED $3E7
+    VWFENABLE
+    POPALL
+    ARFREE
     INDIR W_MainScript_PortraitID
     NPREF PRMOVE
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $D
@@ -6307,8 +6559,16 @@ sub_127_2f2f:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3DE
+    IMMED $3E7
+    VWFENABLE
+    POPALL
+    ARFREE
     DB STR_127_31A5
     NPREF PRINT
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $D
@@ -6349,8 +6609,16 @@ sub_127_2f2f:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3E8
+    IMMED $3F1
+    VWFENABLE
+    POPALL
+    ARFREE
     INDIR W_MainScript_PortraitID
     NPREF PRMOVE
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $D
@@ -6386,8 +6654,16 @@ sub_127_2f2f:
     NPREF SCRCURS
     POPALL
     ARFREE
+    IMMED $3E8
+    IMMED $3F1
+    VWFENABLE
+    POPALL
+    ARFREE
     DB STR_127_3243
     NPREF PRINT
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $D
@@ -6445,6 +6721,10 @@ sub_127_2f2f:
     POPALL
     INDIR W_WindowManager_ContentsAttributes
     IMMED $0
+    STR
+    POPALL
+    INDIR $179
+    IMMED $FFFF
     STR
     POPALL
     INDIR $17F
@@ -6540,6 +6820,14 @@ sub_127_2f2f:
     POPALL
 
 .sub_127_3387
+    INDIR $179
+    INDIR $15D
+    CMP_EQ
+    JMPT .moves_detail_ready
+    INDIR $179
+    INDIR $15D
+    STR
+    POPALL
     INDIR $176
     INDIR W_MainScript_PortraitID
     STR
@@ -6561,17 +6849,16 @@ sub_127_2f2f:
     NPREF WINCURS
     POPALL
     ARFREE
-    NPREF FARCALL $DE
-    POPALL
-    POPALL
-    ARFREE
     IMMED $1
     ENOP $2D
     IMMED $0
     NPREF WINCURS
     POPALL
-    DB STR_127_33C0
-    NPREF PRINT
+    ARFREE
+    IMMED $7
+    ENOP $2D
+    IMMED $7
+    NPREF SCRCURS
     POPALL
     INDIR $176
     IMMED $0
@@ -6583,8 +6870,16 @@ sub_127_2f2f:
     AND
     STR
     POPALL
+    ARFREE
+    IMMED $3F2
+    IMMED $3FF
+    VWFENABLE
+    POPALL
     JAL sub_127_509e ;$509e
     NPREF POPALL
+    ARFREE
+    VWFDISABLE
+    POPALL
     JMP .sub_127_33f7 ;$33f7
 
 .sub_127_33eb
@@ -6600,8 +6895,10 @@ sub_127_2f2f:
     IMMED $1
     NPREF WINCURS
     POPALL
-    DB STR_127_3403
-    NPREF PRINT
+    IMMED $7
+    ENOP $2D
+    IMMED $8
+    NPREF SCRCURS
     POPALL
     INDIR W_MainScript_PortraitID
     INDIR $585
@@ -6644,6 +6941,13 @@ sub_127_2f2f:
     NPREF UO $4D
     POPALL
     ARFREE
+    INDIR $176
+    VWFBUG
+    POPALL
+    ARFREE
+    VWFPAGE
+    POPALL
+    ARFREE
     IMMED $0
     NPREF UO $F9
     POPALL
@@ -6651,6 +6955,7 @@ sub_127_2f2f:
     IMMED $0
     STR
     POPALL
+.moves_detail_ready
     INDIR $17B
     ARFREE
     NPREF SPRINPUT
@@ -7583,6 +7888,9 @@ sub_127_3ae8:
     POPALL
     POPALL
     ARFREE
+    VWFPAGE
+    POPALL
+    ARFREE
     IMMED $0
     NPREF UO $F9
     POPALL
@@ -7756,6 +8064,10 @@ sub_127_3c7a:
     IMMED $0
     CMP_LEQ
     JMPT .sub_127_3d1a ;$3d1a
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $1E
+    STR
+    POPALL
     ARFREE
     IMMED $B
     ENOP $2D
@@ -7775,6 +8087,11 @@ sub_127_3c7a:
     IMMED $0
     NPREF WINCURS
     POPALL
+    IMMED $4F0
+    IMMED $4FF
+    VWFENABLE
+    POPALL
+    ARFREE
     DB STR_127_3CD5
     DB STR_127_3CDC
     DB STR_127_3CE3
@@ -7784,6 +8101,16 @@ sub_127_3c7a:
     ENOP $2D
     DB STR_127_3CF2
     NPREF WINCHOICE
+    POPALL
+    ARFREE
+    VWFDISABLE
+    POPALL
+    ARFREE
+    VWFPAGE
+    POPALL
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $0
+    STR
     POPALL
     ARFREE
     IMMED $0
@@ -8205,6 +8532,10 @@ sub_127_4008:
     IMMED $0
     CMP_LEQ
     JMPT .sub_127_409c ;$409c
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $1E
+    STR
+    POPALL
     ARFREE
     IMMED $C
     ENOP $2D
@@ -8225,6 +8556,11 @@ sub_127_4008:
     NPREF WINCURS
     POPALL
     ARFREE
+    IMMED $4F0
+    IMMED $4FF
+    VWFENABLE
+    POPALL
+    ARFREE
     DB STR_127_4063
     ENOP $2D
     DB STR_127_406B
@@ -8233,6 +8569,16 @@ sub_127_4008:
     ENOP $2D
     DB STR_127_4073
     NPREF WINCHOICE
+    POPALL
+    ARFREE
+    VWFDISABLE
+    POPALL
+    ARFREE
+    VWFPAGE
+    POPALL
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $0
+    STR
     POPALL
     ARFREE
     IMMED $0
@@ -8424,19 +8770,14 @@ sub_127_4196:
     POPALL
     POPALL
     ARFREE
+    VWFPAGE
+    POPALL
+    ARFREE
     IMMED $1
     ENOP $2D
     IMMED $D
     NPREF SCRCURS
     POPALL
-    DB STR_127_4203
-    NOP
-    NOP
-    NOP
-    NOP
-    NOP
-    NOP
-    NPREF PRINT
     POPALL
     ARFREE
     IMMED $0
@@ -8972,6 +9313,9 @@ sub_127_45d1:
     ARFREE
     NPREF FARCALL $DB
     POPALL
+    POPALL
+    ARFREE
+    VWFPAGE
     POPALL
     ARFREE
     IMMED $0

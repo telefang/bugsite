@@ -29,7 +29,7 @@ WindowManager_ADVICE_FlushCompositionArea::
     
     ld a, [W_WindowManager_CompositionState]
     cp M_WindowManager_CompositionStateUninitialized
-    jr z, .emptyTile
+    jp z, .emptyTile
     
     ld de, $8800
     ld a, [W_WindowManager_VWFRingWriteHead]
@@ -80,6 +80,8 @@ WindowManager_ADVICE_FlushCompositionArea::
     ld [W_WindowManager_CompositionState], a
     
     ld a, [W_WindowManager_CompositionState]
+    bit 7, a
+    jp nz, .stagedTile
     bit 4, a
     jr nz, .cachedTile
     ld a, [W_WindowManager_VWFRingWriteHead + 1]
@@ -87,6 +89,10 @@ WindowManager_ADVICE_FlushCompositionArea::
     ld bc, $10
     call LCDC_vmemcopy
     jr .tileFlushed
+.stagedTile
+    call WindowManager_ADVICE_StageTile
+    jr .tileFlushed
+
 .cachedTile
     call WindowManager_ADVICE_CacheTile
 .tileFlushed
@@ -827,8 +833,45 @@ WindowManager_ADVICE_OpVWFENABLE::
     ld [W_WindowManager_VWFRingStart + 1], a
     ld [W_WindowManager_VWFRingWriteHead + 1], a
     
-    ;Mark the VWF as initialized and ready to use.
+    ld a, b
+    cp 4
+    jr nz, .notChoices
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, 1
+    ld [W_Bug_ChoicePending], a
+    ld a, 2
+    ldh [REG_SVBK], a
+    ld a, $21
+    jr .ready
+.notChoices
+    ld a, b
+    cp 3
     ld a, M_WindowManager_CompositionStateInitialized
+    jr nz, .ready
+    ld a, 1
+    ld [W_WindowManager_VWFRingStart + 1], a
+    ld [W_WindowManager_VWFRingWriteHead + 1], a
+    ld [W_WindowManager_VWFRingEnd + 1], a
+    ld a, c
+    cp $C0
+    jr nz, .staged
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld hl, $D000
+    ld bc, $400
+.clearStage
+    ld a, $FF
+    ld [hli], a
+    dec bc
+    ld a, b
+    or c
+    jr nz, .clearStage
+    ld a, 2
+    ldh [REG_SVBK], a
+.staged
+    ld a, $81
+.ready
     ld [W_WindowManager_CompositionState], a
     
     xor a
@@ -1397,6 +1440,45 @@ WindowManager_ADVICE_OpVWFLOAD::
     ld a, 1
     ld [W_Item_FooterPending], a
 .fileReady
+    ld a, b
+    cp $0F
+    jr nz, .regularFile
+    ld a, c
+    cp $E0
+    jr c, .regularFile
+    cp $E5
+    jr c, .stageBugFile
+    cp $E9
+    jr c, .regularFile
+    cp $ED
+    jr nc, .regularFile
+.stageBugFile
+    pop de
+    pop hl
+    ld a, 5
+    ldh [REG_SVBK], a
+    xor a
+    ld [W_Bug_DescriptionPending], a
+    ld [W_Bug_ChoicePending], a
+    ld [W_Bug_EquipCount], a
+    ld [W_Bug_PortraitPending], a
+    ld a, l
+    ld [W_Bug_StaticCount], a
+    pop hl
+    ld a, l
+    ld [W_Bug_StaticTarget], a
+    ld a, h
+    ld [W_Bug_StaticTarget + 1], a
+    pop af
+    ld a, [W_Bug_StaticCount]
+    ld hl, $D400
+    call PatchSupport_ReadTileStrip
+    pop af
+    ldh [REG_VBK], a
+    pop af
+    ldh [REG_SVBK], a
+    ret
+.regularFile
     ld a, 1
     ldh [REG_SVBK], a
     ld de, $D000
@@ -1756,6 +1838,16 @@ WindowManager_ADVICE_OpVWFNUMR::
 
 WindowManager_ADVICE_OpVWFBUG::
     ld a, [W_MobileMenu_ActiveScreen]
+    sub 3
+    cp 4
+    jp c, WindowManager_ADVICE_StatsPortrait
+    ld a, [W_MobileMenu_ActiveScreen]
+    cp 7
+    jp z, WindowManager_ADVICE_ChipName
+    ld a, [W_MobileMenu_ActiveScreen]
+    cp 8
+    jp z, WindowManager_ADVICE_MoveDescription
+    ld a, [W_MobileMenu_ActiveScreen]
     sub $0B
     cp 3
     jp c, WindowManager_ADVICE_ItemDescription
@@ -1818,6 +1910,14 @@ WindowManager_ADVICE_OpVWFBUG::
     ret
 
 WindowManager_ADVICE_OpVWFPAGE::
+    ld a, [W_MobileMenu_ActiveScreen]
+    sub $0E
+    cp 3
+    jp c, WindowManager_ADVICE_BugTextCommit
+    ld a, [W_MobileMenu_ActiveScreen]
+    dec a
+    cp 8
+    jp c, WindowManager_ADVICE_BugTextCommit
     ld a, [W_MobileMenu_ActiveScreen]
     sub $0B
     cp 3
@@ -2738,6 +2838,420 @@ WindowManager_ADVICE_ItemDescription::
     ldh [REG_SVBK], a
     ret
 
+WindowManager_ADVICE_MoveDescription::
+    call BugVM_PopTypedData
+    ld a, c
+    ldh a, [REG_SVBK]
+    push af
+    ld a, c
+    and $C0
+    rlca
+    rlca
+    ld b, a
+    ld a, $E8
+    sub b
+    ld b, $0F
+    push af
+    ld a, c
+    and $3F
+    ld d, 0
+    ld e, a
+    REPT 10
+        sla e
+        rl d
+    ENDR
+    pop af
+    ld c, a
+    ld hl, $DA00
+    ld a, 36
+    call PatchSupport_ReadTileStrip
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, 1
+    ld [W_Bug_DescriptionPending], a
+    ld a, [W_LCDC_SetAttrVal]
+    push af
+    ld a, 7
+    ld [W_LCDC_SetAttrVal], a
+    ld a, 2
+    ld [W_LCDC_PokeTileX], a
+    ld a, 7
+    ld [W_LCDC_PokeTileY], a
+    ld a, $CF
+    ld b, 5
+    call .field
+    ld a, 2
+    ld [W_LCDC_PokeTileX], a
+    ld a, 8
+    ld [W_LCDC_PokeTileY], a
+    ld a, $D4
+    ld b, 5
+    call .field
+    ld a, 1
+    ld [W_LCDC_PokeTileX], a
+    ld a, 10
+    ld [W_LCDC_PokeTileY], a
+    ld a, $80
+    ld b, 18
+    call .field
+    ld a, 1
+    ld [W_LCDC_PokeTileX], a
+    ld a, 12
+    ld [W_LCDC_PokeTileY], a
+    ld a, $92
+    ld b, 18
+    call .field
+    pop af
+    ld [W_LCDC_SetAttrVal], a
+    pop af
+    ldh [REG_SVBK], a
+    ret
+.field
+    push af
+    ldh [H_LCDC_SetTileVal], a
+    push bc
+    call LCDC_PokeTilemap
+    ld a, [W_LCDC_PokeTileX]
+    inc a
+    ld [W_LCDC_PokeTileX], a
+    pop bc
+    pop af
+    inc a
+    dec b
+    jr nz, .field
+    ret
+
+WindowManager_ADVICE_BugTextCommit::
+    ldh a, [REG_SVBK]
+    push af
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_Bug_ChoicePending]
+    and a
+    jr z, .normalText
+    xor a
+    ld [W_Bug_ChoicePending], a
+    pop af
+    ldh [REG_SVBK], a
+    jp WindowManager_ADVICE_BugChoices
+.normalText
+    pop af
+    ldh [REG_SVBK], a
+    ldh a, [REG_SVBK]
+    push af
+    ldh a, [REG_VBK]
+    push af
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld a, 1
+    ldh [REG_VBK], a
+    ld de, $D000
+    ld hl, $9400
+    di
+.waitVisible
+    ldh a, [REG_LY]
+    cp 144
+    jr nc, .waitVisible
+.waitVBlank
+    ldh a, [REG_LY]
+    cp 144
+    jr c, .waitVBlank
+    ld a, [W_MobileMenu_ActiveScreen]
+    ld b, 50
+    cp $10
+    jr z, .nameCount
+    ld b, 30
+    cp $0E
+    jr z, .nameCount
+    cp $0F
+    jr z, .nameCount
+    cp 1
+    jr z, .nameCount
+    ld b, 50
+    cp 2
+    jr z, .nameCount
+    ld b, 44
+    cp 7
+    jr z, .nameCount
+    ld b, 58
+    cp 8
+    jr z, .nameCount
+    ld b, 59
+    cp 5
+    jr z, .nameCount
+    ld b, 23
+.nameCount
+    ld a, b
+    dec a
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_Bug_StaticCount]
+    and a
+    jr z, .noStatic
+    dec a
+    push af
+    ld a, [W_Bug_StaticTarget]
+    ld l, a
+    ld a, [W_Bug_StaticTarget + 1]
+    ld h, a
+    xor a
+    ld [W_Bug_StaticCount], a
+    ldh [REG_VBK], a
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld de, $D400
+    pop af
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+.noStatic
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_Bug_DescriptionPending]
+    and a
+    jr z, .ready
+    xor a
+    ld [W_Bug_DescriptionPending], a
+    ldh [REG_VBK], a
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld de, $DA00
+    ld hl, $8800
+    ld a, 35
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+.ready
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_Bug_PortraitPending]
+    and a
+    jr z, .noPortrait
+    xor a
+    ld [W_Bug_PortraitPending], a
+    ld a, 1
+    ldh [REG_VBK], a
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld de, $DB00
+    ld hl, $9200
+    ld a, 31
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+.noPortrait
+    ld a, [W_MobileMenu_ActiveScreen]
+    cp 7
+    call z, WindowManager_ADVICE_ChipNamesMap
+    ldh a, [REG_LCDC]
+    and $F7
+    ldh [REG_LCDC], a
+    ei
+    pop af
+    ldh [REG_VBK], a
+    pop af
+    ldh [REG_SVBK], a
+    ret
+
+
+WindowManager_ADVICE_StageTile::
+    push de
+    ld a, l
+    add 15
+    ld l, a
+    ld a, h
+    adc 0
+    ld h, a
+    REPT 8
+        ld a, [hld]
+        ld b, a
+        ld a, [hld]
+        ld c, a
+        push bc
+    ENDR
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld a, d
+    add $3C
+    ld d, a
+    REPT 8
+        pop bc
+        ld a, c
+        ld [de], a
+        inc de
+        ld a, b
+        ld [de], a
+        inc de
+    ENDR
+    ld a, 2
+    ldh [REG_SVBK], a
+    pop de
+    ret
+
+WindowManager_ADVICE_BugChoices::
+    ldh a, [REG_VBK]
+    push af
+    ld e, 4
+    ld a, [W_MobileMenu_ActiveScreen]
+    cp $0E
+    jr nz, .otherChoices
+    ld hl, $992D
+    ld d, $87
+    ld e, 6
+    ld b, 5
+    ld a, [W_WindowManager_ChoiceCounter]
+    cp 3
+    jr nz, .prepared
+    ld hl, $996E
+    ld d, $A5
+    ld e, 5
+    ld b, 3
+    jr .prepared
+.otherChoices
+    ld a, [W_MobileMenu_ActiveScreen]
+    ld hl, $994E
+    ld d, $A5
+    ld b, 4
+    cp 1
+    jr z, .prepared
+    ld d, $8B
+    cp 2
+    jr z, .prepared
+    ld hl, $9827
+    ld d, $B2
+    ld b, 3
+.prepared
+    di
+.waitVisible
+    ldh a, [REG_LY]
+    cp 144
+    jr nc, .waitVisible
+.waitVBlank
+    ldh a, [REG_LY]
+    cp 144
+    jr c, .waitVBlank
+    xor a
+.row
+    ldh [REG_VBK], a
+    push hl
+    ld c, e
+.tiles
+    ld a, d
+    ld [hli], a
+    inc d
+    dec c
+    jr nz, .tiles
+    pop hl
+    ld a, 1
+    ldh [REG_VBK], a
+    ld c, e
+.attributes
+    ld [hl], 7
+    inc hl
+    dec c
+    jr nz, .attributes
+    ld a, 32
+    sub e
+    add l
+    ld l, a
+    jr nc, .nextRow
+    inc h
+.nextRow
+    xor a
+    dec b
+    jr nz, .row
+    ei
+    pop af
+    ldh [REG_VBK], a
+    ret
+
+WindowManager_ADVICE_ChipName::
+    ldh a, [REG_SVBK]
+    push af
+    call BugVM_PopTypedData
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, c
+    inc a
+    ld [W_Bug_EquipCount], a
+    ld h, 0
+    ld l, c
+    REPT 7
+        add hl, hl
+    ENDR
+    ld bc, $D140
+    add hl, bc
+    push hl
+    call BugVM_PopTypedData
+    ld d, 0
+    ld e, c
+    REPT 10
+        sla e
+        rl d
+    ENDR
+    ld bc, M_MobileMenu_ItemChips
+    pop hl
+    ld a, 8
+    call PatchSupport_ReadTileStrip
+    pop af
+    ldh [REG_SVBK], a
+    ret
+
+WindowManager_ADVICE_ChipNamesMap::
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_Bug_EquipCount]
+    and a
+    ret z
+    ld b, a
+    ld d, $54
+    ld hl, $99C2
+    xor a
+.row
+    ldh [REG_VBK], a
+    push hl
+    ld c, 8
+.tiles
+    ld a, d
+    ld [hli], a
+    inc d
+    dec c
+    jr nz, .tiles
+    pop hl
+    ld a, 1
+    ldh [REG_VBK], a
+    ld c, 8
+.attributes
+    ld [hl], $0F
+    inc hl
+    dec c
+    jr nz, .attributes
+    ld a, l
+    add 24
+    ld l, a
+    jr nc, .nextRow
+    inc h
+.nextRow
+    xor a
+    dec b
+    jr nz, .row
+    ret
+
+WindowManager_ADVICE_StatsPortrait::
+    ldh a, [REG_SVBK]
+    push af
+    call BugVM_PopTypedData
+    ld hl, $226
+    add hl, bc
+    ld b, h
+    ld c, l
+    ld hl, $DB00
+    ld de, 0
+    ld a, 32
+    call PatchSupport_ReadTileStrip
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, 1
+    ld [W_Bug_PortraitPending], a
+    pop af
+    ldh [REG_SVBK], a
+    ret
+
 WindowManager_ADVICE_END::
 
 SECTION "WindowManager Cached Bug Names", WRAMX[$D000], BANK[4]
@@ -2764,3 +3278,10 @@ W_Item_Row: ds 1
 W_Item_ID: ds 1
 W_Item_Quantity: ds 1
 W_Item_FooterPending: ds 1
+
+W_Bug_StaticCount: ds 1
+W_Bug_StaticTarget: ds 2
+W_Bug_DescriptionPending: ds 1
+W_Bug_ChoicePending: ds 1
+W_Bug_EquipCount: ds 1
+W_Bug_PortraitPending: ds 1

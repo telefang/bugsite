@@ -1801,6 +1801,18 @@ MobileMenu_LoadUIResources:
     IMMED $0
     CMP_EQ
     JMPT .sub_f1_fbe ;$fbe
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $1
+    SUB
+    IMMED $8
+    CMP_LT
+    JMPT .bug_graphics
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $E
+    SUB
+    IMMED $3
+    CMP_LT
+    JMPT .bug_graphics
     ARFREE
     INDIR W_MainScript_PortraitID
     ENOP $2D
@@ -1828,6 +1840,25 @@ MobileMenu_LoadUIResources:
     IMMED $1
     NPREF RESLD
     POPALL
+    JMP .graphics_loaded
+.bug_graphics
+    ARFREE
+    INDIR W_MainScript_PortraitID
+    IMMED $0
+    IMMED $80
+    IMMED $8800
+    IMMED $1
+    VWFLOAD
+    POPALL
+    ARFREE
+    INDIR W_MainScript_PortraitID
+    IMMED $80
+    IMMED $10
+    IMMED $9000
+    IMMED $1
+    VWFLOAD
+    POPALL
+.graphics_loaded
     ARFREE
     INDIR $173
     ENOP $2D
@@ -1920,6 +1951,159 @@ MobileMenu_LoadUIResources:
     IMMED $8
     NPREF TILELD
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $1
+    CMP_NEQ
+    JMPT .bug_static_next_1
+    ARFREE
+    IMMED $FEC
+    IMMED $0
+    IMMED $35
+    IMMED $8800
+    IMMED $0
+    VWFLOAD
+    POPALL
+    JMP .sub_f1_fd5
+.bug_static_next_1
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $2
+    CMP_NEQ
+    JMPT .bug_static_next_2
+    ARFREE
+    IMMED $FEB
+    IMMED $0
+    IMMED $1B
+    IMMED $8800
+    IMMED $0
+    VWFLOAD
+    POPALL
+    JMP .sub_f1_fd5
+.bug_static_next_2
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $7
+    CMP_NEQ
+    JMPT .bug_static_next_7
+    ARFREE
+    IMMED $FEA
+    IMMED $0
+    IMMED $40
+    IMMED $8800
+    IMMED $0
+    VWFLOAD
+    POPALL
+    JMP .sub_f1_fd5
+.bug_static_next_7
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $8
+    CMP_NEQ
+    JMPT .bug_static_next_8
+    ARFREE
+    IMMED $FE9
+    IMMED $40
+    IMMED $19
+    IMMED $8C00
+    IMMED $0
+    VWFLOAD
+    POPALL
+    JMP .sub_f1_fd5
+.bug_static_next_8
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $3
+    CMP_NEQ
+    JMPT .stats_static_next_3
+    ARFREE
+    IMMED $FE4
+    IMMED $0
+    IMMED $27
+    IMMED $8800
+    IMMED $0
+    VWFLOAD
+    POPALL
+    JMP .sub_f1_fd5
+.stats_static_next_3
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $4
+    CMP_NEQ
+    JMPT .stats_static_next_4
+    ARFREE
+    IMMED $FE3
+    IMMED $0
+    IMMED $3C
+    IMMED $8800
+    IMMED $0
+    VWFLOAD
+    POPALL
+    JMP .sub_f1_fd5
+.stats_static_next_4
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $5
+    CMP_NEQ
+    JMPT .stats_static_next_5
+    ARFREE
+    IMMED $FE2
+    IMMED $0
+    IMMED $20
+    IMMED $8800
+    IMMED $0
+    VWFLOAD
+    POPALL
+    JMP .sub_f1_fd5
+.stats_static_next_5
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $6
+    CMP_NEQ
+    JMPT .stats_static_next_6
+    ARFREE
+    IMMED $FE1
+    IMMED $0
+    IMMED $38
+    IMMED $8800
+    IMMED $0
+    VWFLOAD
+    POPALL
+    JMP .sub_f1_fd5
+.stats_static_next_6
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $E
+    CMP_NEQ
+    JMPT .formation_static_next_14
+    ARFREE
+    IMMED $FE0
+    IMMED $0
+    IMMED $34
+    IMMED $8800
+    IMMED $0
+    VWFLOAD
+    POPALL
+    JMP .sub_f1_fd5
+.formation_static_next_14
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $F
+    CMP_NEQ
+    JMPT .formation_static_next_15
+    ARFREE
+    IMMED $FE0
+    IMMED $34
+    IMMED $21
+    IMMED $8800
+    IMMED $0
+    VWFLOAD
+    POPALL
+    JMP .sub_f1_fd5
+.formation_static_next_15
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $10
+    CMP_NEQ
+    JMPT .formation_static_next_16
+    ARFREE
+    IMMED $FE0
+    IMMED $55
+    IMMED $F
+    IMMED $8800
+    IMMED $0
+    VWFLOAD
+    POPALL
+.formation_static_next_16
     JMP .sub_f1_fd5 ;$fd5
 
 .sub_f1_fbe
