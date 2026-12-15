@@ -1384,10 +1384,24 @@ WindowManager_ADVICE_OpVWFLOAD::
     ENDR
     push bc
     call BugVM_PopTypedData
+    ld a, 5
+    ldh [REG_SVBK], a
+    xor a
+    ld [W_Item_FooterPending], a
+    ld a, b
+    cp $0F
+    jr nz, .fileReady
+    ld a, c
+    cp $F5
+    jr nz, .fileReady
+    ld a, 1
+    ld [W_Item_FooterPending], a
+.fileReady
     ld a, 1
     ldh [REG_SVBK], a
     ld de, $D000
     call PatchSupport_ReadWholeFile
+    call .prepareItemMap
     pop hl
     ld a, h
     add $D0
@@ -1422,12 +1436,118 @@ WindowManager_ADVICE_OpVWFLOAD::
     ld a, b
     dec a
     ldh [$FF55], a
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_Item_FooterPending]
+    and a
+    jr z, .copyDone
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld de, $D000
+    ld hl, $9800
+    xor a
+    ldh [REG_VBK], a
+    ld a, 35
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+    ld de, $D240
+    ld a, 1
+    ldh [REG_VBK], a
+    ld a, 35
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+    ldh a, [REG_LCDC]
+    and $F7
+    ldh [REG_LCDC], a
 .copyDone
     pop af
     ldh [REG_VBK], a
     pop af
     ldh [REG_SVBK], a
     ei
+    ret
+
+.prepareItemMap
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_Item_FooterPending]
+    and a
+    jp z, .mapReady
+    ld hl, $D300
+    ld a, [W_MobileMenu_ActiveScreen]
+    sub $0B
+    jr z, .mapSourceReady
+    ld b, a
+    ld de, 720
+.mapSource
+    add hl, de
+    dec b
+    jr nz, .mapSource
+.mapSourceReady
+    ld de, $D000
+    ld b, 18
+.prepareRow
+    push bc
+    push de
+    ld a, 1
+    ldh [REG_SVBK], a
+    ld de, $C300
+    ld c, 40
+.readRow
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec c
+    jr nz, .readRow
+    pop de
+    push hl
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld hl, $C300
+    ld c, 20
+.tileIDs
+    ld a, [hli]
+    ld [de], a
+    inc de
+    inc hl
+    dec c
+    jr nz, .tileIDs
+    ld c, 12
+    ld a, $20
+.padIDs
+    ld [de], a
+    inc de
+    dec c
+    jr nz, .padIDs
+    push de
+    ld a, e
+    add $20
+    ld e, a
+    ld a, d
+    adc 2
+    ld d, a
+    ld hl, $C301
+    ld c, 20
+.tileAttributes
+    ld a, [hli]
+    ld [de], a
+    inc de
+    inc hl
+    dec c
+    jr nz, .tileAttributes
+    ld c, 12
+    ld a, 7
+.padAttributes
+    ld [de], a
+    inc de
+    dec c
+    jr nz, .padAttributes
+    pop de
+    pop hl
+    pop bc
+    dec b
+    jr nz, .prepareRow
+.mapReady
+    ld a, 1
+    ldh [REG_SVBK], a
     ret
 
 WindowManager_ADVICE_OpVWFCENTER::
@@ -1635,6 +1755,10 @@ WindowManager_ADVICE_OpVWFNUMR::
     ret
 
 WindowManager_ADVICE_OpVWFBUG::
+    ld a, [W_MobileMenu_ActiveScreen]
+    sub $0B
+    cp 3
+    jp c, WindowManager_ADVICE_ItemDescription
     call BugVM_PopTypedData
     push bc
     call BugVM_PopTypedData
@@ -1694,6 +1818,10 @@ WindowManager_ADVICE_OpVWFBUG::
     ret
 
 WindowManager_ADVICE_OpVWFPAGE::
+    ld a, [W_MobileMenu_ActiveScreen]
+    sub $0B
+    cp 3
+    jp c, WindowManager_ADVICE_ItemPage
     ld a, [W_MobileMenu_ActiveScreen]
     cp 9
     jp z, WindowManager_ADVICE_BugListPage
@@ -2171,6 +2299,445 @@ WindowManager_ADVICE_BugListPage::
     ldh [REG_SVBK], a
     ret
 
+WindowManager_ADVICE_ItemRecord::
+    ld e, a
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, e
+    ld [W_Item_ID], a
+    ld bc, M_MobileMenu_ItemTools
+    ld a, [W_MobileMenu_ActiveScreen]
+    cp $0C
+    jr nz, .checkKeys
+    ld bc, M_MobileMenu_ItemChips
+.checkKeys
+    cp $0D
+    jr nz, .offset
+    ld bc, M_MobileMenu_ItemPasswords
+    ld a, e
+    sub 51
+    ld e, a
+.offset
+    ld h, 0
+    ld l, e
+    REPT 10
+        add hl, hl
+    ENDR
+    ld d, h
+    ld e, l
+    ret
+
+WindowManager_ADVICE_ItemPage::
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    ld d, c
+    pop bc
+    ld e, c
+    ldh a, [REG_SVBK]
+    push af
+    ldh a, [REG_VBK]
+    push af
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, d
+    ld [W_Item_Page], a
+    ld a, e
+    ld [W_Item_Count], a
+    xor a
+    ld [W_Item_Row], a
+.row
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_Item_Count]
+    ld b, a
+    ld a, [W_Item_Row]
+    cp b
+    jp nc, .blank
+    ld a, [$CC90]
+    cp 5
+    jp z, .partyRow
+    ld a, [W_Item_Row]
+    ld b, a
+    ld a, [W_Item_Page]
+    add b
+    ld h, 0
+    ld l, a
+    add hl, hl
+    ld a, h
+    add $D0
+    ld h, a
+    ld a, 3
+    ldh [REG_SVBK], a
+    ld a, [hl]
+    push af
+    ld l, a
+    ld h, 0
+    add hl, hl
+    ld de, $CE60
+    ld a, [W_MobileMenu_ActiveScreen]
+    cp $0C
+    jr nz, .quantityAddress
+    ld de, $CE00
+.quantityAddress
+    add hl, de
+    ld a, [hli]
+    ld b, a
+    ld a, [hl]
+    and a
+    ld a, b
+    jr nz, .maximumQuantity
+    cp 100
+    jr c, .quantityReady
+.maximumQuantity
+    ld a, 99
+.quantityReady
+    ld b, a
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, b
+    ld [W_Item_Quantity], a
+    pop af
+    call WindowManager_ADVICE_ItemRecord
+    ld hl, $D000
+    ld a, 13
+    call PatchSupport_ReadTileStrip
+    jr .upload
+.partyRow
+    ld a, [W_Item_Row]
+    ld h, 0
+    ld l, a
+    REPT 7
+        add hl, hl
+    ENDR
+    ld a, h
+    add $D0
+    ld h, a
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld de, $D800
+    ld b, 128
+.partyCopy
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .partyCopy
+    ld b, 80
+    ld a, $FF
+.partyBlank
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .partyBlank
+    jr .upload
+.blank
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld hl, $D000
+    ld a, [$CC90]
+    cp 5
+    jr nz, .blankDestination
+    ld h, $D8
+.blankDestination
+    ld b, 208
+    ld a, $FF
+.blankBytes
+    ld [hli], a
+    dec b
+    jr nz, .blankBytes
+.upload
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_Item_Row]
+    add $88
+    ld h, a
+    ld l, 0
+    cp $89
+    jr z, .preserveAlias
+    cp $8A
+    jr nz, .destinationReady
+.preserveAlias
+    ld l, $10
+.destinationReady
+    xor a
+    ldh [REG_VBK], a
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld de, $D000
+    ld a, [$CC90]
+    cp 5
+    jr nz, .sourceReady
+    ld d, $D8
+.sourceReady
+    di
+.waitVisible
+    ldh a, [REG_LY]
+    cp 144
+    jr nc, .waitVisible
+.waitVBlank
+    ldh a, [REG_LY]
+    cp 144
+    jr c, .waitVBlank
+    ld a, 12
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_Item_Row]
+    ld c, a
+    inc a
+    ld h, 0
+    ld l, a
+    REPT 5
+        add hl, hl
+    ENDR
+    ld a, h
+    add $98
+    ld h, a
+    ld a, l
+    add 2
+    ld l, a
+    ld a, c
+    swap a
+    add $80
+    ld b, a
+    ld a, c
+    cp 1
+    jr z, .aliasTile
+    cp 2
+    jr nz, .tileReady
+.aliasTile
+    inc b
+.tileReady
+    push hl
+    ld c, 13
+.nameTiles
+    ld a, b
+    ld [hli], a
+    inc b
+    dec c
+    jr nz, .nameTiles
+    ld a, [W_Item_Count]
+    ld b, a
+    ld a, [W_Item_Row]
+    cp b
+    jr nc, .noQuantity
+    ld a, [$CC90]
+    cp 5
+    jr z, .noQuantity
+    ld a, [W_MobileMenu_ActiveScreen]
+    cp $0D
+    jr z, .noQuantity
+    ld a, [W_Item_Quantity]
+    ld b, 0
+.tens
+    cp 10
+    jr c, .digits
+    sub 10
+    inc b
+    jr .tens
+.digits
+    add $30
+    ld c, a
+    ld a, b
+    and a
+    ld a, $20
+    jr z, .tensReady
+    ld a, b
+    add $30
+.tensReady
+    ld [hli], a
+    ld a, c
+    ld [hli], a
+    ld [hl], $2A
+    jr .attributes
+.noQuantity
+    ld a, $20
+    ld [hli], a
+    ld [hli], a
+    ld [hl], a
+.attributes
+    pop hl
+    ld a, 1
+    ldh [REG_VBK], a
+    ld a, 7
+    ld b, 16
+.textAttributes
+    ld [hli], a
+    dec b
+    jr nz, .textAttributes
+    ld a, [W_Item_Row]
+    and a
+    jr nz, .finishRow
+    ld hl, $9821
+    ld de, 32
+    ld b, 7
+.clearCursors
+    xor a
+    ldh [REG_VBK], a
+    ld [hl], $D6
+    inc a
+    ldh [REG_VBK], a
+    ld [hl], $0C
+    add hl, de
+    dec b
+    jr nz, .clearCursors
+    xor a
+    ldh [REG_VBK], a
+    ld hl, $9832
+    ld [hl], $D6
+    ld l, $F2
+    ld [hl], $D6
+    ld a, 1
+    ldh [REG_VBK], a
+    ld [hl], $0C
+    ld l, $32
+    ld [hl], $0C
+.finishRow
+    ld a, [W_Item_Row]
+    cp 6
+    jr nz, .rowDone
+    ld a, [$CC90]
+    cp 3
+    jr nc, .rowDone
+    ld a, [$CCA0]
+    cp 8
+    jr c, .noScrollArrows
+    ld b, a
+    ld a, [W_Item_Page]
+    and a
+    jr z, .arrowModeReady
+    ld c, a
+    ld a, b
+    sub c
+    cp 8
+    ld a, 1
+    jr nc, .arrowModeReady
+    ld a, [$C4F2]
+.arrowModeReady
+    ld [$C4F0], a
+    ld d, a
+    ld b, $20
+    and a
+    jr z, .upArrowReady
+    ld b, 9
+.upArrowReady
+    ld a, [$C4F2]
+    ld c, a
+    ld a, d
+    cp c
+    ld c, $20
+    jr nc, .drawScrollArrows
+    ld c, 10
+    jr .drawScrollArrows
+.noScrollArrows
+    xor a
+    ld [$C4F0], a
+    ld b, $20
+    ld c, b
+.drawScrollArrows
+    xor a
+    ldh [REG_VBK], a
+    ld hl, $9832
+    ld [hl], b
+    ld l, $F2
+    ld [hl], c
+    ld a, 1
+    ldh [REG_VBK], a
+    ld [hl], 7
+    ld l, $32
+    ld [hl], 7
+.rowDone
+    ei
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld hl, W_Item_Row
+    inc [hl]
+    ld a, [hl]
+    cp 7
+    jp c, .row
+    pop af
+    ldh [REG_VBK], a
+    pop af
+    ldh [REG_SVBK], a
+    ret
+
+WindowManager_ADVICE_ItemDescription::
+    call BugVM_PopTypedData
+    ld e, c
+    ldh a, [REG_SVBK]
+    push af
+    ldh a, [REG_VBK]
+    push af
+    ld a, e
+    call WindowManager_ADVICE_ItemRecord
+    inc d
+    ld hl, $D000
+    ld a, 36
+    call PatchSupport_ReadTileStrip
+    ld hl, $8800
+    ld de, $D000
+    ld a, 1
+    ldh [REG_VBK], a
+    di
+.waitVisible
+    ldh a, [REG_LY]
+    cp 144
+    jr nc, .waitVisible
+.waitVBlank
+    ldh a, [REG_LY]
+    cp 144
+    jr c, .waitVBlank
+    ld a, 35
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+    xor a
+    ldh [REG_VBK], a
+    ld hl, $9941
+    ld d, $80
+    ld b, 2
+.row
+    ld c, 18
+.tiles
+    ld a, d
+    ld [hli], a
+    inc d
+    dec c
+    jr nz, .tiles
+    ld a, l
+    add 46
+    ld l, a
+    jr nc, .rowAddress
+    inc h
+.rowAddress
+    dec b
+    jr nz, .row
+    ld hl, $9941
+    ld a, 1
+    ldh [REG_VBK], a
+    ld b, 2
+.attributeRow
+    ld c, 18
+.attribute
+    ld [hl], $0F
+    inc hl
+    dec c
+    jr nz, .attribute
+    ld a, l
+    add 46
+    ld l, a
+    jr nc, .attributeAddress
+    inc h
+.attributeAddress
+    dec b
+    jr nz, .attributeRow
+.copyDone
+    ei
+    pop af
+    ldh [REG_VBK], a
+    pop af
+    ldh [REG_SVBK], a
+    ret
+
 WindowManager_ADVICE_END::
 
 SECTION "WindowManager Cached Bug Names", WRAMX[$D000], BANK[4]
@@ -2190,3 +2757,10 @@ W_BugList_Page: ds 1
 W_BugList_Count: ds 1
 W_BugList_Row: ds 1
 W_BugList_Species: ds 1
+
+W_Item_Page: ds 1
+W_Item_Count: ds 1
+W_Item_Row: ds 1
+W_Item_ID: ds 1
+W_Item_Quantity: ds 1
+W_Item_FooterPending: ds 1

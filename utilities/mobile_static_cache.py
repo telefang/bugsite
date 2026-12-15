@@ -67,7 +67,7 @@ for screen, source, output in [('user', user_base, user_map), ('options', option
             draw(key, 11, 18+i, 0x40+i*8, center=32)
     else:
         cursor = 7
-        for x, y, key, palette in [(11,2,'BugListSeen',7),(11,4,'BugListCaught',7),(2,8,'BugListNumber',3),(5,8,'BugListName',3),(14,8,'BugListCaughtHeader',3)]:
+        for x, y, key, palette in [(9,2,'BugListSeen',7),(9,4,'BugListCaught',7),(2,8,'BugListNumber',3),(5,8,'BugListName',3),(14,8,'BugListCaughtHeader',3)]:
             cursor += draw(key, x, y, cursor, palette)
         draw('BugListTitle', 0, 16, cursor, palette=3, center=56)
         cursor += 7

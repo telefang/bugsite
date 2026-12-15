@@ -1780,6 +1780,23 @@ MobileMenu_LoadUIResources:
     POPALL
 
 .load_selected_resources
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $B
+    SUB
+    IMMED $3
+    CMP_LT
+    JMPT .item_tilemap
+    JMP .tilemap_selected
+.item_tilemap
+    INDIR W_MainScript_WindowXPos
+    IMMED $FEF
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $B
+    SUB
+    SUB
+    STR
+    POPALL
+.tilemap_selected
     INDIR W_MainScript_PortraitID
     IMMED $0
     CMP_EQ
@@ -1787,12 +1804,27 @@ MobileMenu_LoadUIResources:
     ARFREE
     INDIR W_MainScript_PortraitID
     ENOP $2D
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $B
+    SUB
+    IMMED $3
+    CMP_LT
+    JMPT .item_graphics_range
     IMMED $0
     ENOP $2D
     IMMED $F0
     ENOP $2D
     IMMED $8800
     ENOP $2D
+    JMP .graphics_bank
+.item_graphics_range
+    IMMED $4F
+    ENOP $2D
+    IMMED $A1
+    ENOP $2D
+    IMMED $8CF0
+    ENOP $2D
+.graphics_bank
     IMMED $1
     NPREF RESLD
     POPALL

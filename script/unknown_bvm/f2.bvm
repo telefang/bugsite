@@ -246,6 +246,16 @@
     JMP .list_window_ready
 .clear_list_window
     INDIR W_MobileMenu_ActiveScreen
+    IMMED $B
+    SUB
+    IMMED $3
+    CMP_LT
+    INDIR $448
+    IMMED $3
+    CMP_LT
+    OR
+    JMPT .list_window_ready
+    INDIR W_MobileMenu_ActiveScreen
     IMMED $9
     CMP_EQ
     JMPT .list_window_ready
@@ -354,6 +364,17 @@
     IMMED $0
     CMP_EQ
     JMPT .sub_f2_368 ;$368
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $B
+    SUB
+    IMMED $3
+    CMP_LT
+    INDIR $448
+    IMMED $3
+    CMP_LT
+    OR
+    JMPT .check_item_description
+.normal_description
     INDIR W_WindowManager_ContentsAttributes
     IMMED $2
     IMMED $4
@@ -365,6 +386,16 @@
     ARFREE
     NPREF TMAPSAV
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $B
+    SUB
+    IMMED $3
+    CMP_LT
+    INDIR $448
+    IMMED $3
+    CMP_LT
+    OR
+    JMPT .cached_item_description
     INDIR $448
     IMMED $0
     CMP_NEQ
@@ -452,6 +483,19 @@
     NPREF FARCALL $DD
     POPALL
     POPALL
+    JMP .sub_f2_332
+
+.cached_item_description
+    ARFREE
+    IMMED $600
+    INDIR $15D
+    ADD
+    INDIR $7A
+    ADD
+    INDIR
+    VWFBUG
+    POPALL
+    JMP .sub_f2_332
 
 .sub_f2_332
     ARFREE
@@ -479,6 +523,31 @@
     IMMED $0
     STR
     POPALL
+    JMP .sub_f2_368
+
+.check_item_description
+    INDIR $177
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $100
+    MUL
+    IMMED $600
+    INDIR $15D
+    ADD
+    INDIR $7A
+    ADD
+    INDIR
+    ADD
+    STR
+    POPALL
+    INDIR $177
+    INDIR $179
+    CMP_EQ
+    JMPT .sub_f2_368
+    INDIR $179
+    INDIR $177
+    STR
+    POPALL
+    JMP .normal_description
 
 .sub_f2_368
     INDIR $448
@@ -992,9 +1061,28 @@
     VWFDISABLE
     JMP .empty_list_ready
 .ordinary_empty_list
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $B
+    SUB
+    IMMED $3
+    CMP_LT
+    INDIR $448
+    IMMED $3
+    CMP_LT
+    OR
+    JMPT .empty_item_list
     DB STR_F2_696
     NPREF PRINT
     POPALL
+    JMP .empty_list_ready
+.empty_item_list
+    IMMED $0
+    IMMED $6F
+    VWFENABLE
+    DB STR_127_ItemEmpty
+    PRINT
+    POPALL
+    VWFDISABLE
 .empty_list_ready
     ARFREE
     IMMED $0
@@ -1114,6 +1202,16 @@
     POPALL
 
 .sub_f2_790
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $B
+    SUB
+    IMMED $3
+    CMP_LT
+    INDIR $448
+    IMMED $3
+    CMP_LT
+    OR
+    JMPT .sub_f2_7df
     INDIR $450
     INDIR $44D
     IMMED $2
@@ -1156,9 +1254,20 @@
 
 .sub_f2_7df
     INDIR W_MobileMenu_ActiveScreen
+    IMMED $B
+    SUB
+    IMMED $3
+    CMP_LT
+    INDIR $448
+    IMMED $3
+    CMP_LT
+    OR
+    JMPT .cached_item_page
+    INDIR W_MobileMenu_ActiveScreen
     IMMED $9
     CMP_NEQ
     JMPT .original_species_page
+.cached_item_page
     ARFREE
     INDIR $7A
     INDIR $451
@@ -1292,6 +1401,22 @@
     JMP .sub_f2_7f2 ;$7f2
 
 .sub_f2_8d3
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $B
+    CMP_EQ
+    INDIR $448
+    IMMED $5
+    CMP_EQ
+    OR
+    IMMED $0
+    CMP_NEQ
+    JMPT .ordinary_list_finished
+    ARFREE
+    IMMED $0
+    INDIR $451
+    VWFPAGE
+    POPALL
+.ordinary_list_finished
     RET
 
 .sub_f2_8d4
@@ -1499,6 +1624,16 @@
     INDIR
     STR
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $B
+    CMP_NEQ
+    JMPT .ordinary_party_name
+    ARFREE
+    INDIR $173
+    IMMED $0
+    VWFCACHE
+    POPALL
+.ordinary_party_name
     ARFREE
     INDIR W_MainScript_WindowXPos
     NPREF UO $E8
@@ -1506,6 +1641,12 @@
     ARFREE
     NPREF UO $E4
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $B
+    CMP_NEQ
+    JMPT .party_name_finished
+    VWFDISABLE
+.party_name_finished
     RET
 
 .sub_f2_a37

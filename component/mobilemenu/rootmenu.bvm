@@ -6966,6 +6966,22 @@ MobileMenu_ItemManagementLogic:
     NPREF FARCALL $F1
     POPALL
     POPALL
+    ARFREE
+    IMMED $FF5
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $B
+    SUB
+    IMMED $10
+    MUL
+    IMMED $E
+    IMMED $8F00
+    IMMED $0
+    VWFLOAD
+    POPALL
+    INDIR $179
+    IMMED $FFFF
+    STR
+    POPALL
     INDIR W_MobileMenu_ActiveScreen
     IMMED $B
     CMP_NEQ
@@ -7356,6 +7372,16 @@ MobileMenu_ItemManagementLogic:
     NPREF UO $9D
     POPALL
     ARFREE
+    NPREF TMAPSAV
+    POPALL
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $16
+    STR
+    POPALL
+    IMMED $130
+    IMMED $14E
+    VWFENABLE
+    ARFREE
     NPREF PRNICK
     POPALL
     ARFREE
@@ -7369,6 +7395,20 @@ MobileMenu_ItemManagementLogic:
     ARFREE
     DB STR_127_3A07
     NPREF PRINT
+    POPALL
+    VWFDISABLE
+    INDIR W_LCDC_SetAttrVal
+    INDIR W_LCDC_SetAttrVal
+    IMMED $F7
+    AND
+    STR
+    POPALL
+    ARFREE
+    NPREF UO $85
+    POPALL
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $0
+    STR
     POPALL
     ARFREE
     NPREF WINBRK
@@ -7425,12 +7465,26 @@ MobileMenu_ItemManagementLogic:
     JMP .sub_127_3a9b ;$3a9b
 
 .sub_127_3a7d
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $0
+    STR
+    POPALL
+    IMMED $130
+    IMMED $14E
+    VWFENABLE
     ARFREE
     NPREF WINCLR
     POPALL
     ARFREE
     DB STR_127_3A82
     NPREF PRINT
+    POPALL
+    VWFDISABLE
+    INDIR W_LCDC_SetAttrVal
+    INDIR W_LCDC_SetAttrVal
+    IMMED $F7
+    AND
+    STR
     POPALL
     ARFREE
     NPREF WINBRK

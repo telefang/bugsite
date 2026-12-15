@@ -138,3 +138,67 @@ PatchSupport_ReadWholeFile::
     pop af
     rst 0
     ret
+
+SECTION "Patch Utils Read Tile Strip", ROM0[$3DA9]
+PatchSupport_ReadTileStrip::
+    push af
+    ldh a, [H_System_CurrentROMBank]
+    push af
+    push hl
+    call BugFS_IndexDirectory
+    ld a, [hli]
+    push af
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a
+    add hl, de
+    ld a, 0
+    adc 0
+    rlca
+    rlca
+    ld d, a
+    pop af
+    add d
+    ld d, a
+    ld a, h
+    rlca
+    rlca
+    and 3
+    add d
+    rst 0
+    res 7, h
+    res 6, h
+    set 6, h
+    pop de
+    pop bc
+    ld c, b
+    pop af
+    push bc
+    ld b, a
+    ld a, 4
+    ldh [REG_SVBK], a
+.group
+    push bc
+    ld b, 16
+.byte
+    bit 7, h
+    jr z, .read
+    res 7, h
+    set 6, h
+    ldh a, [H_System_CurrentROMBank]
+    inc a
+    rst 0
+.read
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .byte
+    pop bc
+    dec b
+    jr nz, .group
+    pop af
+    rst 0
+    ret
+PatchSupport_ReadTileStrip_END::
+ASSERT @ <= $3E00
