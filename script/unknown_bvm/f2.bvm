@@ -229,9 +229,20 @@
     OR
     STR
     POPALL
+    INDIR $448
+    IMMED $4
+    CMP_NEQ
+    JMPT .clear_list_window
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $1B
+    CMP_NEQ
+    JMPT .clear_list_window
+    JMP .list_window_ready
+.clear_list_window
     ARFREE
     NPREF WINCLR
     POPALL
+.list_window_ready
     INDIR W_MainScript_WindowYPos
     IMMED $1
     STR
@@ -248,6 +259,24 @@
     IMMED $0
     NPREF WINCURS
     POPALL
+    INDIR $448
+    IMMED $4
+    CMP_NEQ
+    JMPT .configure_list_cursor
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $1B
+    CMP_NEQ
+    JMPT .configure_list_cursor
+    ARFREE
+    INDIR $7A
+    INDIR $451
+    VWFPAGE
+    POPALL
+    INDIR $179
+    IMMED $FFFF
+    STR
+    POPALL
+.configure_list_cursor
     ARFREE
     INDIR $15D
     ENOP $2D
@@ -260,10 +289,25 @@
     IMMED $1
     NPREF UO $6D
     POPALL
+    INDIR $448
+    IMMED $4
+    CMP_NEQ
+    JMPT .show_list_window
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $1B
+    CMP_NEQ
+    JMPT .show_list_window
+    INDIR $17F
+    IMMED $2
+    CMP_EQ
+    JMPT .show_list_window
+    JMP .list_window_shown
+.show_list_window
     ARFREE
     IMMED $0
     NPREF UO $F9
     POPALL
+.list_window_shown
     INDIR W_WindowManager_ContentsAttributes
     IMMED $0
     STR
@@ -456,6 +500,44 @@
     IMMED $0
     CMP_NEQ
     JMPT .sub_f2_47b ;$47b
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $1B
+    CMP_NEQ
+    JMPT .original_server_preview
+    INDIR $15D
+    INDIR $7A
+    ADD
+    INDIR $179
+    CMP_EQ
+    JMPT .sub_f2_47b
+    INDIR $179
+    INDIR $15D
+    INDIR $7A
+    ADD
+    STR
+    POPALL
+    ARFREE
+    IMMED $3
+    INDIR $15D
+    IMMED $18
+    ADD
+    IMMED $3
+    IMMED $4
+    IMMED $3
+    IMMED $1
+    TMAPCOPY
+    POPALL
+    ARFREE
+    IMMED $600
+    INDIR $15D
+    INDIR $7A
+    ADD
+    ADD
+    INDIR
+    NPREF UO $E8
+    POPALL
+    JMP .draw_server_picture
+.original_server_preview
     INDIR W_WindowManager_ContentsAttributes
     IMMED $2
     IMMED $4
@@ -501,6 +583,7 @@
     AND
     NPREF UO $4D
     POPALL
+.draw_server_picture
     INDIR W_MainScript_PortraitID
     INDIR $3F6
     IMMED $FF
@@ -1220,6 +1303,12 @@
     RET
 
 .sub_f2_9f0
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $1B
+    CMP_NEQ
+    JMPT .print_original_server_name
+    RET
+.print_original_server_name
     ARFREE
     INDIR W_MainScript_WindowYPos
     ENOP $2D

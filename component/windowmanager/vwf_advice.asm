@@ -79,11 +79,17 @@ WindowManager_ADVICE_FlushCompositionArea::
 .doVmemcpy
     ld [W_WindowManager_CompositionState], a
     
+    ld a, [W_WindowManager_CompositionState]
+    bit 4, a
+    jr nz, .cachedTile
     ld a, [W_WindowManager_VWFRingWriteHead + 1]
     ldh [REG_VBK], a
-    
     ld bc, $10
     call LCDC_vmemcopy
+    jr .tileFlushed
+.cachedTile
+    call WindowManager_ADVICE_CacheTile
+.tileFlushed
     
     ;Move up the target pointer in case both tiles are dirty.
     ld a, [W_WindowManager_VWFRingWriteHead]
@@ -520,7 +526,7 @@ WindowManager_ADVICE_PrintChara::
     ld a, [W_LCDC_SetAttrVal]
     and $F7
     ld [W_LCDC_SetAttrVal], a
-    call LCDC_PokeTilemap
+    call WindowManager_ADVICE_PokeVWFField
     
     ld a, [W_LCDC_PokeTileX]
     inc a
@@ -532,6 +538,13 @@ WindowManager_ADVICE_PrintChara::
     ret
     
 .useVwf
+    ld a, [W_WindowManager_CompositionState]
+    bit 5, a
+    jr z, .drawVwfCharacter
+    pop af
+    ldh [REG_SVBK], a
+    ret
+.drawVwfCharacter
     ld a, [W_WindowManager_VWFRingWriteHead]
     add $80
     ldh [H_LCDC_SetTileVal], a
@@ -547,7 +560,7 @@ WindowManager_ADVICE_PrintChara::
     ld a, [W_LCDC_SetAttrVal]
     or b
     ld [W_LCDC_SetAttrVal], a
-    call LCDC_PokeTilemap
+    call WindowManager_ADVICE_PokeVWFField
     
     pop bc
     
@@ -602,7 +615,7 @@ WindowManager_ADVICE_PrintChara::
     ld a, [W_LCDC_SetAttrVal]
     or b
     ld [W_LCDC_SetAttrVal], a
-    call LCDC_PokeTilemap
+    call WindowManager_ADVICE_PokeVWFField
     
     pop bc
     
@@ -899,4 +912,619 @@ WindowManager_ADVICE_PrintChoices::
     
     ret
 
+WindowManager_ADVICE_OpTMAPCOPY::
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    pop hl
+    call .tileAddress
+    ld d, h
+    ld e, l
+    pop bc
+    pop hl
+    call .tileAddress
+    push hl
+    ld h, d
+    ld l, e
+    pop de
+    pop bc
+    ld a, c
+    pop bc
+    ld b, c
+    ld c, a
+    ldh a, [REG_VBK]
+    push af
+    di
+    ld a, b
+    cp 1
+    jr nz, .waitVisible
+    ld a, c
+    cp 4
+    jr nc, .waitVisible
+    push bc
+    ld a, d
+    and 3
+    rrca
+    rrca
+    ld b, a
+    ld a, e
+    and $E0
+    rrca
+    rrca
+    or b
+    cp 32
+    jr c, .useVBlank
+    cp 129
+    jr nc, .useVBlank
+    ld b, a
+.waitOutsideRow
+    ldh a, [REG_LY]
+    sub b
+    add 16
+    cp 24
+    jr c, .waitOutsideRow
+    pop bc
+    xor a
+.smallBankLoop
+    ldh [REG_VBK], a
+    push af
+    push bc
+    push hl
+    push de
+.smallColumnLoop
+.waitTransfer
+    ldh a, [REG_STAT]
+    and 2
+    jr z, .waitTransfer
+.waitHBlank
+    ldh a, [REG_STAT]
+    and 2
+    jr nz, .waitHBlank
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec c
+    jr nz, .smallColumnLoop
+    pop de
+    pop hl
+    pop bc
+    pop af
+    inc a
+    cp 2
+    jr nz, .smallBankLoop
+    jr .copyDone
+.useVBlank
+    pop bc
+.waitVisible
+    ldh a, [REG_LY]
+    cp 144
+    jr nc, .waitVisible
+.waitVBlank
+    ldh a, [REG_LY]
+    cp 144
+    jr c, .waitVBlank
+    xor a
+.bankLoop
+    ldh [REG_VBK], a
+    push af
+    push bc
+    push hl
+    push de
+.rowLoop
+    push bc
+    push hl
+    push de
+.columnLoop
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec c
+    jr nz, .columnLoop
+    pop de
+    pop hl
+    pop bc
+    ld a, l
+    add 32
+    ld l, a
+    jr nc, .sourceRowReady
+    inc h
+.sourceRowReady
+    ld a, e
+    add 32
+    ld e, a
+    jr nc, .destinationRowReady
+    inc d
+.destinationRowReady
+    dec b
+    jr nz, .rowLoop
+    pop de
+    pop hl
+    pop bc
+    pop af
+    inc a
+    cp 2
+    jr nz, .bankLoop
+.copyDone
+    pop af
+    ldh [REG_VBK], a
+    ei
+    ret
+
+.tileAddress
+    ld h, 0
+    add hl, hl
+    add hl, hl
+    add hl, hl
+    add hl, hl
+    add hl, hl
+    ld a, l
+    add c
+    ld l, a
+    ld a, h
+    adc $98
+    ld h, a
+    ret
+
+WindowManager_ADVICE_PokeVWFField::
+    push af
+    ld a, [W_WindowManager_CompositionState]
+    bit 4, a
+    jr nz, .cached
+    pop af
+    jp LCDC_PokeTilemap
+.cached
+    pop af
+    ret
+
+WindowManager_ADVICE_CacheTile::
+    push hl
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_WindowManager_CacheVRAMBase]
+    ld c, a
+    ld a, [W_WindowManager_CacheVRAMBase + 1]
+    ld b, a
+    ld a, e
+    sub c
+    ld e, a
+    ld a, d
+    sbc b
+    ld d, a
+    jp nz, .guard
+    ld a, [W_WindowManager_CacheSize]
+    cp e
+    jp z, .guard
+    jp c, .guard
+    ld a, [W_WindowManager_CacheTarget]
+    ld c, a
+    ld a, [W_WindowManager_CacheTarget + 1]
+    ld b, a
+    ld h, d
+    ld l, e
+    add hl, bc
+    ld d, h
+    ld e, l
+    pop hl
+    ld a, 2
+    ldh [REG_SVBK], a
+    ld a, l
+    add 15
+    ld l, a
+    ld a, h
+    adc 0
+    ld h, a
+    REPT 8
+        ld a, [hld]
+        ld b, a
+        ld a, [hld]
+        ld c, a
+        push bc
+    ENDR
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_WindowManager_CacheBank]
+    ldh [REG_SVBK], a
+    REPT 8
+        pop bc
+        ld a, c
+        ld [de], a
+        inc de
+        ld a, b
+        ld [de], a
+        inc de
+    ENDR
+    ld a, 2
+    ldh [REG_SVBK], a
+    ret
+.guard
+    pop hl
+    ld a, 2
+    ldh [REG_SVBK], a
+    ret
+
+WindowManager_ADVICE_PrepareCachedField::
+    push bc
+    push de
+    push hl
+    xor a
+    ld [W_WindowManager_CacheSkip], a
+    ld a, h
+    cp $D0
+    jr nz, .canReuse
+    ld a, l
+    and a
+    jr z, .compare
+.canReuse
+    ld a, $20
+    ld [W_WindowManager_CacheSkip], a
+.compare
+    ld a, d
+    cp 4
+    jr nz, .levelKey
+    ld hl, W_WindowManager_CacheLastName
+    ld de, $CBF0
+    ld b, $10
+    jr .compareKey
+.levelKey
+    ld hl, W_WindowManager_CacheLastLevel
+    ld de, $CBC4
+    ld b, 1
+.compareKey
+    ld a, [de]
+    cp [hl]
+    jr z, .keyByteEqual
+    push af
+    xor a
+    ld [W_WindowManager_CacheSkip], a
+    pop af
+.keyByteEqual
+    ld [hli], a
+    inc de
+    dec b
+    jr nz, .compareKey
+    pop hl
+    pop de
+    pop bc
+    ld a, [W_WindowManager_CacheSkip]
+    and a
+    jr z, .newField
+    push bc
+    push de
+    push hl
+    ld a, d
+    ldh [REG_SVBK], a
+    ld d, h
+    ld e, l
+    ld a, l
+    sub c
+    ld l, a
+    ld a, h
+    sbc 0
+    ld h, a
+    ld b, c
+.copyField
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .copyField
+    pop hl
+    pop de
+    pop bc
+    ld a, $20
+    ret
+.newField
+    push bc
+    push de
+    push hl
+    ld a, d
+    ldh [REG_SVBK], a
+    ld b, c
+    ld a, $FF
+.clearField
+    ld [hli], a
+    dec b
+    jr nz, .clearField
+    pop hl
+    pop de
+    pop bc
+    xor a
+    ret
+
+WindowManager_ADVICE_OpVWFCACHE::
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    ld h, 0
+    ld l, c
+    pop bc
+    ld a, c
+    and a
+    jr nz, .level
+    REPT 7
+        add hl, hl
+    ENDR
+    ld d, 4
+    ld e, $30
+    ld c, $80
+    jr .configured
+.level
+    REPT 6
+        add hl, hl
+    ENDR
+    ld d, 5
+    ld e, $66
+    ld c, $40
+.configured
+    ld a, h
+    add $D0
+    ld h, a
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, l
+    ld [W_WindowManager_CacheTarget], a
+    ld a, h
+    ld [W_WindowManager_CacheTarget + 1], a
+    ld a, d
+    ld [W_WindowManager_CacheBank], a
+    ld a, c
+    ld [W_WindowManager_CacheSize], a
+    ld a, e
+    swap a
+    and $F0
+    ld [W_WindowManager_CacheVRAMBase], a
+    ld a, e
+    swap a
+    and $0F
+    add $88
+    ld [W_WindowManager_CacheVRAMBase + 1], a
+    call WindowManager_ADVICE_PrepareCachedField
+    push af
+    ld a, 2
+    ldh [REG_SVBK], a
+    ld a, e
+    ld [W_WindowManager_VWFRingStart], a
+    ld [W_WindowManager_VWFRingWriteHead], a
+    ld a, c
+    cp $80
+    ld a, 8
+    jr z, .endReady
+    ld a, 3
+.endReady
+    add e
+    ld [W_WindowManager_VWFRingEnd], a
+    xor a
+    ld [W_WindowManager_VWFRingStart + 1], a
+    ld [W_WindowManager_VWFRingWriteHead + 1], a
+    ld [W_WindowManager_VWFRingEnd + 1], a
+    ld [W_WindowManager_CompositionShift], a
+    pop af
+    or $11
+    ld [W_WindowManager_CompositionState], a
+    ld hl, W_WindowManager_CompositionArea
+    ld b, $20
+    ld a, $FF
+.clearComposition
+    ld [hli], a
+    dec b
+    jr nz, .clearComposition
+    ret
+
+WindowManager_ADVICE_OpVWFPAGE::
+    call BugVM_PopTypedData
+    push bc
+    call BugVM_PopTypedData
+    ld a, c
+    pop bc
+    ld b, c
+    ld c, a
+    ldh a, [REG_SVBK]
+    push af
+    ldh a, [REG_VBK]
+    push af
+    push bc
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld hl, W_WindowManager_CacheWhite
+    ld b, $80
+    ld a, $FF
+.white
+    ld [hli], a
+    dec b
+    jr nz, .white
+    pop bc
+    push bc
+    ld d, 0
+    ld e, c
+    REPT 7
+        sla e
+        rl d
+    ENDR
+    ld a, d
+    add $D0
+    ld d, a
+    ld hl, $8B00
+    xor a
+    ldh [REG_VBK], a
+    di
+.waitVisible
+    ldh a, [REG_LY]
+    cp 144
+    jr nc, .waitVisible
+.waitVBlank
+    ldh a, [REG_LY]
+    cp 144
+    jr c, .waitVBlank
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld a, b
+    and a
+    jr z, .namesDone
+.names
+    ld a, 7
+    call .dma
+    ld a, e
+    add $80
+    ld e, a
+    ld a, d
+    adc 0
+    ld d, a
+    ld a, l
+    add $90
+    ld l, a
+    ld a, h
+    adc 0
+    ld h, a
+    dec b
+    jr nz, .names
+.namesDone
+    pop bc
+    push bc
+    ld a, 6
+    sub b
+    jr z, .levelsReady
+    ld b, a
+    ld de, W_WindowManager_CacheWhite
+    ld a, 5
+    ldh [REG_SVBK], a
+.blankNames
+    ld a, 7
+    call .dma
+    ld a, l
+    add $90
+    ld l, a
+    ld a, h
+    adc 0
+    ld h, a
+    dec b
+    jr nz, .blankNames
+.levelsReady
+    pop bc
+    push bc
+    ld d, 0
+    ld e, c
+    REPT 6
+        sla e
+        rl d
+    ENDR
+    ld a, d
+    add $D0
+    ld d, a
+    ld hl, $8E60
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, b
+    and a
+    jr z, .levelsDone
+.levels
+    ld a, 3
+    call .dma
+    ld a, e
+    add $40
+    ld e, a
+    ld a, d
+    adc 0
+    ld d, a
+    ld a, l
+    add $40
+    ld l, a
+    ld a, h
+    adc 0
+    ld h, a
+    dec b
+    jr nz, .levels
+.levelsDone
+    pop bc
+    push bc
+    ld a, 6
+    sub b
+    jr z, .cursorReady
+    ld b, a
+    ld de, W_WindowManager_CacheWhite
+.blankLevels
+    ld a, 3
+    call .dma
+    ld a, l
+    add $40
+    ld l, a
+    ld a, h
+    adc 0
+    ld h, a
+    dec b
+    jr nz, .blankLevels
+.cursorReady
+    pop bc
+    ld a, b
+    and a
+    ld a, $FE
+    jr z, .cursorSelectedReady
+    ld a, [$C6BA]
+.cursorSelectedReady
+    ld c, a
+    ld b, 6
+    ld hl, $9907
+    ld de, $20
+.cursorRow
+    xor a
+    ldh [REG_VBK], a
+    ld a, 6
+    sub b
+    cp c
+    ld a, $20
+    jr nz, .cursorTileReady
+    ld a, $FF
+.cursorTileReady
+    ld [hl], a
+    ld a, 1
+    ldh [REG_VBK], a
+    ld [hl], 7
+    add hl, de
+    dec b
+    jr nz, .cursorRow
+.pageDone
+    pop af
+    ldh [REG_VBK], a
+    pop af
+    ldh [REG_SVBK], a
+    ei
+    ret
+.dma
+    push bc
+    ld c, a
+    ld a, d
+    ldh [$FF51], a
+    ld a, e
+    ldh [$FF52], a
+    ld a, h
+    and $1F
+    ldh [$FF53], a
+    ld a, l
+    ldh [$FF54], a
+    ld a, c
+    ldh [$FF55], a
+    pop bc
+    ret
+
 WindowManager_ADVICE_END::
+
+SECTION "WindowManager Cached Bug Names", WRAMX[$D000], BANK[4]
+W_WindowManager_CachedBugNames:: ds $1000
+
+SECTION "WindowManager Cached Bug Levels", WRAMX[$D000], BANK[5]
+W_WindowManager_CachedBugLevels:: ds $800
+W_WindowManager_CacheWhite:: ds $80
+W_WindowManager_CacheTarget: ds 2
+W_WindowManager_CacheVRAMBase: ds 2
+W_WindowManager_CacheBank: ds 1
+W_WindowManager_CacheSize: ds 1
+W_WindowManager_CacheSkip: ds 1
+W_WindowManager_CacheLastName: ds $10
+W_WindowManager_CacheLastLevel: ds 1

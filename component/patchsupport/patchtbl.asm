@@ -19,7 +19,19 @@ Banked_WindowManager_ADVICE_OpVWFDISABLE::
     jp WindowManager_ADVICE_OpVWFDISABLE
     nop
     
-    ds $24 ;Remaining bytes for custom opcodes.
+Banked_WindowManager_ADVICE_OpTMAPCOPY::
+    jp WindowManager_ADVICE_OpTMAPCOPY
+    nop
+
+Banked_WindowManager_ADVICE_OpVWFCACHE::
+    jp WindowManager_ADVICE_OpVWFCACHE
+    nop
+
+Banked_WindowManager_ADVICE_OpVWFPAGE::
+    jp WindowManager_ADVICE_OpVWFPAGE
+    nop
+
+    ds $18 ;Remaining bytes for custom opcodes.
     
 Banked_WindowManager_ADVICE_PrintChara::
     jp WindowManager_ADVICE_PrintChara

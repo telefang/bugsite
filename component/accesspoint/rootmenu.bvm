@@ -568,8 +568,28 @@ AccessPoint_PrimaryScreenLogic:
     IMMED $0
     STR
     POPALL
+    INDIR $179
+    IMMED $FFFF
+    STR
+    POPALL
+    INDIR $17A
+    IMMED $1F0
+    STR
+    POPALL
 
 .sub_f0_422
+    INDIR W_MainScript_PortraitID
+    INDIR $15D
+    IMMED $3
+    MUL
+    INDIR $15C
+    ADD
+    STR
+    POPALL
+    INDIR W_MainScript_PortraitID
+    INDIR $179
+    CMP_EQ
+    JMPT .primary_description_ready
     INDIR W_WindowManager_ContentsAttributes
     IMMED $2
     IMMED $4
@@ -580,22 +600,34 @@ AccessPoint_PrimaryScreenLogic:
     OR
     STR
     POPALL
-    INDIR W_MainScript_PortraitID
-    INDIR $15D
-    IMMED $3
-    MUL
-    INDIR $15C
-    ADD
-    STR
+    ARFREE
+    NPREF TMAPSAV
     POPALL
     ARFREE
     NPREF WINCLR
     POPALL
     
+    INDIR $17A
+    INDIR $17A
+    IMMED $10
+    XOR
+    STR
+    POPALL
+    INDIR $17A
     IMMED $1E0
+    CMP_EQ
+    JMPT .primary_description_first_buffer
+    IMMED $1F0
     IMMED $1FF
     VWFENABLE
-    
+    JMP .primary_description_print
+
+.primary_description_first_buffer
+    IMMED $1E0
+    IMMED $1EF
+    VWFENABLE
+
+.primary_description_print
     INDIR W_MainScript_PortraitID
     IMMED $0
     CMP_NEQ
@@ -677,10 +709,19 @@ AccessPoint_PrimaryScreenLogic:
     
 .done_printing_selected_desc
     VWFDISABLE
+    ARFREE
+    NPREF UO $85
+    POPALL
+    INDIR $179
+    INDIR W_MainScript_PortraitID
+    STR
+    POPALL
     INDIR W_WindowManager_ContentsAttributes
     IMMED $0
     STR
     POPALL
+
+.primary_description_ready
     INDIR $17B
     ARFREE
     NPREF SPRINPUT
@@ -979,6 +1020,54 @@ AccessPoint_BugServerScreenLogic:
     POPALL
     POPALL
     ARFREE
+    IMMED $1
+    IMMED $1
+    SCRCURS
+    IMMED $7
+    IMMED $2F
+    VWFENABLE
+    DB STR_F0_BugServer
+    PRINT
+    POPALL
+    ARFREE
+    IMMED $4
+    IMMED $6
+    SCRCURS
+    DB STR_F0_BugServer
+    PRINT
+    POPALL
+    ARFREE
+    IMMED $4
+    IMMED $8
+    SCRCURS
+    DB STR_F0_DepositBug
+    PRINT
+    POPALL
+    ARFREE
+    IMMED $4
+    IMMED $9
+    SCRCURS
+    DB STR_F0_WithdrawBug
+    PRINT
+    POPALL
+    ARFREE
+    IMMED $4
+    IMMED $A
+    SCRCURS
+    DB STR_F0_ExitServer
+    PRINT
+    POPALL
+    VWFDISABLE
+    JAL .cache_descriptions
+    NPREF POPALL
+    ARFREE
+    IMMED $0
+    IMMED $E
+    IMMED $13
+    IMMED $11
+    WINCOORD
+    POPALL
+    ARFREE
     IMMED $3
     ENOP $2D
     IMMED $8
@@ -1008,114 +1097,35 @@ AccessPoint_BugServerScreenLogic:
     IMMED $0
     STR
     POPALL
-
-.draw_option_description
-    INDIR W_WindowManager_ContentsAttributes
-    IMMED $2
-    IMMED $4
-    OR
-    IMMED $8
-    OR
-    IMMED $10
-    OR
+    INDIR $179
+    IMMED $FFFF
     STR
     POPALL
-    INDIR W_MainScript_PortraitID
+
+.draw_option_description
+    INDIR $15D
+    INDIR $179
+    CMP_EQ
+    JMPT .option_description_ready
+    ARFREE
+    IMMED $1
+    INDIR $15D
+    IMMED $2
+    MUL
+    IMMED $12
+    ADD
+    IMMED $1
+    IMMED $F
+    IMMED $12
+    IMMED $2
+    TMAPCOPY
+    POPALL
+    INDIR $179
     INDIR $15D
     STR
     POPALL
-    ARFREE
-    IMMED $0
-    ENOP $2D
-    IMMED $E
-    ENOP $2D
-    IMMED $13
-    ENOP $2D
-    IMMED $11
-    NPREF WINCOORD
-    POPALL
-    INDIR W_MainScript_PortraitID
-    IMMED $0
-    CMP_NEQ
-    JMPT .check_withdraw_option ;$807
-    ARFREE
-    NPREF WINCLR
-    POPALL
-    ARFREE
-    IMMED $2
-    ENOP $2D
-    IMMED $F
-    NPREF SCRCURS
-    POPALL
-    ARFREE
-    DB STR_F0_7DA
-    PRINT
-    POPALL
-    ARFREE
-    IMMED $2
-    ENOP $2D
-    IMMED $10
-    NPREF SCRCURS
-    POPALL
-    DB STR_F0_7F5
-    NPREF PRINT
-    POPALL
-    JMP .done_drawing_option ;$87d
 
-.check_withdraw_option
-    INDIR W_MainScript_PortraitID
-    IMMED $1
-    CMP_NEQ
-    JMPT .check_exit_option ;$850
-    ARFREE
-    NPREF WINCLR
-    POPALL
-    ARFREE
-    IMMED $2
-    ENOP $2D
-    IMMED $F
-    NPREF SCRCURS
-    POPALL
-    DB STR_F0_822
-    NPREF PRINT
-    POPALL
-    ARFREE
-    IMMED $2
-    ENOP $2D
-    IMMED $10
-    NPREF SCRCURS
-    POPALL
-    DB STR_F0_83E
-    NPREF PRINT
-    POPALL
-    JMP .done_drawing_option ;$87d
-
-.check_exit_option
-    INDIR W_MainScript_PortraitID
-    IMMED $2
-    CMP_NEQ
-    JMPT .done_drawing_option ;$87d
-    ARFREE
-    NPREF WINCLR
-    POPALL
-    ARFREE
-    IMMED $2
-    ENOP $2D
-    IMMED $F
-    NPREF SCRCURS
-    POPALL
-    ARFREE
-    DB STR_F0_86B
-    NOP
-    NOP
-    NPREF PRINT
-    POPALL
-
-.done_drawing_option
-    INDIR W_WindowManager_ContentsAttributes
-    IMMED $0
-    STR
-    POPALL
+.option_description_ready
     INDIR $17B
     ARFREE
     NPREF SPRINPUT
@@ -1157,6 +1167,14 @@ AccessPoint_BugServerScreenLogic:
     IMMED $1A
     STR
     POPALL
+    INDIR W_MainScript_PortraitID
+    IMMED $0
+    STR
+    POPALL
+    ARFREE
+    NPREF FARCALL $CD
+    POPALL
+    POPALL
     ARFREE
     NPREF FARCALL $F0
     POPALL
@@ -1189,16 +1207,27 @@ AccessPoint_BugServerScreenLogic:
     CMP_LT
     JMPT .switch_to_withdraw_screen ;$93f
     ARFREE
+    NPREF TMAPSAV
+    POPALL
+    ARFREE
     NPREF WINCLR
     POPALL
+    IMMED $80
+    IMMED $9F
+    VWFENABLE
     DB STR_F0_923
-    NOP
-    NOP
-    NOP
-    NPREF PRINT
+    PRINT
+    POPALL
+    VWFDISABLE
+    ARFREE
+    NPREF UO $85
     POPALL
     ARFREE
     NPREF WINBRK
+    POPALL
+    INDIR $179
+    IMMED $FFFF
+    STR
     POPALL
     JMP .done_switching ;$96f
 
@@ -1209,6 +1238,14 @@ AccessPoint_BugServerScreenLogic:
     INDIR W_MobileMenu_ActiveScreen
     IMMED $1B
     STR
+    POPALL
+    INDIR W_MainScript_PortraitID
+    IMMED $0
+    STR
+    POPALL
+    ARFREE
+    NPREF FARCALL $CD
+    POPALL
     POPALL
     ARFREE
     NPREF FARCALL $F0
@@ -1251,12 +1288,80 @@ AccessPoint_BugServerScreenLogic:
 .loopback
     JMP .input_loop ;$71a
 
+.cache_descriptions
+    ARFREE
+    IMMED $0
+    IMMED $11
+    IMMED $13
+    IMMED $18
+    WINCOORD
+    POPALL
+    ARFREE
+    NPREF WINCLR
+    POPALL
+    IMMED $30
+    IMMED $47
+    VWFENABLE
+    ARFREE
+    IMMED $2
+    IMMED $12
+    SCRCURS
+    DB STR_F0_7DA
+    PRINT
+    POPALL
+    ARFREE
+    IMMED $2
+    IMMED $13
+    SCRCURS
+    DB STR_F0_7F5
+    PRINT
+    POPALL
+    VWFDISABLE
+    IMMED $48
+    IMMED $5F
+    VWFENABLE
+    ARFREE
+    IMMED $2
+    IMMED $14
+    SCRCURS
+    DB STR_F0_822
+    PRINT
+    POPALL
+    ARFREE
+    IMMED $2
+    IMMED $15
+    SCRCURS
+    DB STR_F0_83E
+    PRINT
+    POPALL
+    VWFDISABLE
+    IMMED $60
+    IMMED $6F
+    VWFENABLE
+    ARFREE
+    IMMED $2
+    IMMED $16
+    SCRCURS
+    DB STR_F0_86B
+    PRINT
+    POPALL
+    VWFDISABLE
+    RET
+
 .exit_screen
     INDIR $17D
     INDIR $17D
     IMMED $1
     SUB
     STR
+    POPALL
+    INDIR W_MainScript_PortraitID
+    IMMED $0
+    STR
+    POPALL
+    ARFREE
+    NPREF FARCALL $CD
+    POPALL
     POPALL
     RET
 
@@ -1311,6 +1416,38 @@ AccessPoint_DepositScreenLogic:
     POPALL
     POPALL
     ARFREE
+    IMMED $1
+    IMMED $1
+    SCRCURS
+    IMMED $7
+    IMMED $2F
+    VWFENABLE
+    DB STR_F0_DepositTitle
+    PRINT
+    POPALL
+    ARFREE
+    IMMED $C
+    IMMED $4
+    SCRCURS
+    DB STR_F0_PartyBugs
+    PRINT
+    POPALL
+    VWFDISABLE
+    ARFREE
+    IMMED $2
+    IMMED $17
+    IMMED $6
+    IMMED $1E
+    WINCOORD
+    POPALL
+    ARFREE
+    NPREF WINCLR
+    POPALL
+    INDIR $17A
+    IMMED $D0
+    STR
+    POPALL
+    ARFREE
     IMMED $0
     ENOP $2D
     IMMED $E
@@ -1326,6 +1463,9 @@ AccessPoint_DepositScreenLogic:
     IMMED $F
     NPREF SCRCURS
     POPALL
+    IMMED $90
+    IMMED $9F
+    VWFENABLE
     ARFREE
     DB STR_F0_A31
     NPREF PRINT
@@ -1336,9 +1476,14 @@ AccessPoint_DepositScreenLogic:
     IMMED $10
     NPREF SCRCURS
     POPALL
+    VWFDISABLE
+    IMMED $A1
+    IMMED $AF
+    VWFENABLE
     DB STR_F0_A4C
     NPREF PRINT
     POPALL
+    VWFDISABLE
     INDIR W_MainScript_PortraitID
     IMMED $1
     STR
@@ -1357,6 +1502,19 @@ AccessPoint_DepositScreenLogic:
     ADD
     NPREF SCRCURS
     POPALL
+    INDIR W_MainScript_PortraitID
+    IMMED $1
+    SUB
+    IMMED $9
+    MUL
+    IMMED $30
+    ADD
+    INDIR W_MainScript_PortraitID
+    IMMED $9
+    MUL
+    IMMED $2F
+    ADD
+    VWFENABLE
     IMMED $3A98
     INDIR W_MainScript_PortraitID
     ADD
@@ -1371,6 +1529,33 @@ AccessPoint_DepositScreenLogic:
     ARFREE
     NPREF UO $E4
     POPALL
+    VWFDISABLE
+    INDIR W_MainScript_PortraitID
+    IMMED $1
+    SUB
+    IMMED $4
+    MUL
+    IMMED $66
+    ADD
+    INDIR W_MainScript_PortraitID
+    IMMED $4
+    MUL
+    IMMED $65
+    ADD
+    VWFENABLE
+    ARFREE
+    IMMED $3
+    INDIR W_MainScript_PortraitID
+    IMMED $17
+    ADD
+    SCRCURS
+    POPALL
+    ARFREE
+    INDIR $3E2
+    IMMED $FF
+    AND
+    NPREF UO $4D
+    POPALL
     JMP .sub_f0_aae ;$aae
 
 .sub_f0_a9e
@@ -1378,8 +1563,34 @@ AccessPoint_DepositScreenLogic:
     DB STR_F0_A9F
     NPREF PRINT
     POPALL
+    VWFDISABLE
+    INDIR W_MainScript_PortraitID
+    IMMED $1
+    SUB
+    IMMED $4
+    MUL
+    IMMED $66
+    ADD
+    INDIR W_MainScript_PortraitID
+    IMMED $4
+    MUL
+    IMMED $65
+    ADD
+    VWFENABLE
+    ARFREE
+    IMMED $3
+    INDIR W_MainScript_PortraitID
+    IMMED $17
+    ADD
+    SCRCURS
+    POPALL
+    ARFREE
+    DB STR_F0_B9E
+    PRINT
+    POPALL
 
 .sub_f0_aae
+    VWFDISABLE
     INDIR W_MainScript_PortraitID
     INDIR W_MainScript_PortraitID
     IMMED $1
@@ -1389,6 +1600,13 @@ AccessPoint_DepositScreenLogic:
     JMP .sub_f0_a64 ;$a64
 
 .sub_f0_abf
+    ARFREE
+    IMMED $0
+    IMMED $E
+    IMMED $13
+    IMMED $11
+    WINCOORD
+    POPALL
     ARFREE
     IMMED $7
     ENOP $2D
@@ -1419,8 +1637,27 @@ AccessPoint_DepositScreenLogic:
     IMMED $0
     STR
     POPALL
+    INDIR $179
+    IMMED $FFFF
+    STR
+    POPALL
 
 .sub_f0_afb
+    INDIR $15D
+    INDIR $179
+    CMP_EQ
+    JMPT .deposit_input
+    ARFREE
+    IMMED $3
+    INDIR $15D
+    IMMED $18
+    ADD
+    IMMED $3
+    IMMED $4
+    IMMED $3
+    IMMED $1
+    TMAPCOPY
+    POPALL
     INDIR W_WindowManager_ContentsAttributes
     IMMED $2
     IMMED $4
@@ -1449,18 +1686,6 @@ AccessPoint_DepositScreenLogic:
     IMMED $1
     ADD
     NPREF UO $E8
-    POPALL
-    ARFREE
-    IMMED $3
-    ENOP $2D
-    IMMED $4
-    NPREF SCRCURS
-    POPALL
-    ARFREE
-    INDIR $3E2
-    IMMED $FF
-    AND
-    NPREF UO $4D
     POPALL
     INDIR W_MainScript_PortraitID
     INDIR $3F6
@@ -1495,16 +1720,6 @@ AccessPoint_DepositScreenLogic:
 
 .sub_f0_b92
     ARFREE
-    IMMED $3
-    ENOP $2D
-    IMMED $4
-    NPREF SCRCURS
-    POPALL
-    ARFREE
-    DB STR_F0_B9E
-    NPREF PRINT
-    POPALL
-    ARFREE
     IMMED $1F4
     ENOP $2D
     IMMED $0
@@ -1519,10 +1734,16 @@ AccessPoint_DepositScreenLogic:
     POPALL
 
 .sub_f0_bbd
+    INDIR $179
+    INDIR $15D
+    STR
+    POPALL
     INDIR W_WindowManager_ContentsAttributes
     IMMED $0
     STR
     POPALL
+
+.deposit_input
     INDIR $17B
     ARFREE
     NPREF SPRINPUT
@@ -1663,13 +1884,14 @@ AccessPoint_DepositScreenLogic:
     NPREF FARCALL $EC
     POPALL
     POPALL
-    ARFREE
-    NPREF WINCLR
-    POPALL
+    JAL .deposit_message_begin
+    NPREF POPALL
     ARFREE
     DB STR_F0_CF6
-    NPREF PRINT
+    PRINT
     POPALL
+    JAL .deposit_message_end
+    NPREF POPALL
     ARFREE
     NPREF WINWAIT
     POPALL
@@ -1746,15 +1968,53 @@ AccessPoint_DepositScreenLogic:
     RET
 
 .sub_f0_d82
+    JAL .deposit_message_begin
+    NPREF POPALL
+    ARFREE
+    DB STR_F0_D87
+    PRINT
+    POPALL
+    JAL .deposit_message_end
+    NPREF POPALL
+    ARFREE
+    NPREF WINBRK
+    POPALL
+    RET
+
+.deposit_message_begin
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $1E
+    STR
+    POPALL
+    ARFREE
+    NPREF TMAPSAV
+    POPALL
     ARFREE
     NPREF WINCLR
     POPALL
-    ARFREE
-    DB STR_F0_D87
-    NPREF PRINT
+    INDIR $17A
+    INDIR $17A
+    IMMED $60
+    XOR
+    STR
     POPALL
+    INDIR $17A
+    IMMED $0
+    ADD
+    INDIR $17A
+    IMMED $1F
+    ADD
+    VWFENABLE
+    RET
+
+.deposit_message_end
+    VWFDISABLE
     ARFREE
-    NPREF WINBRK
+    NPREF UO $85
+    POPALL
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $0
+    STR
     POPALL
     RET
 
@@ -1808,6 +2068,47 @@ AccessPoint_WithdrawScreenLogic:
     NPREF FARCALL $F1
     POPALL
     POPALL
+    JAL .withdraw_labels
+    NPREF POPALL
+    JAL .cache_server_bugs
+    NPREF POPALL
+    INDIR $179
+    IMMED $FFFF
+    STR
+    POPALL
+    INDIR $17A
+    IMMED $D0
+    STR
+    POPALL
+    ARFREE
+    IMMED $0
+    IMMED $E
+    IMMED $13
+    IMMED $11
+    WINCOORD
+    POPALL
+    ARFREE
+    IMMED $1
+    IMMED $F
+    SCRCURS
+    IMMED $90
+    IMMED $9F
+    VWFENABLE
+    DB STR_F0_A31
+    PRINT
+    POPALL
+    ARFREE
+    IMMED $1
+    IMMED $10
+    SCRCURS
+    VWFDISABLE
+    IMMED $A1
+    IMMED $AF
+    VWFENABLE
+    DB STR_F0_WithdrawHint
+    PRINT
+    POPALL
+    VWFDISABLE
     INDIR $448
     IMMED $4
     STR
@@ -1887,6 +2188,15 @@ AccessPoint_WithdrawScreenLogic:
     JMP .sub_f0_f62 ;$f62
 
 .sub_f0_eb4
+    INDIR $17E
+    IMMED $600
+    INDIR $17E
+    ADD
+    INDIR
+    IMMED $8
+    SUB
+    STR
+    POPALL
     ARFREE
     NPREF FARCALL $E6
     POPALL
@@ -1918,6 +2228,13 @@ AccessPoint_WithdrawScreenLogic:
     IMMED $11
     NPREF WINCOORD
     POPALL
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $1E
+    STR
+    POPALL
+    ARFREE
+    NPREF TMAPSAV
+    POPALL
     ARFREE
     NPREF WINCLR
     POPALL
@@ -1926,6 +2243,9 @@ AccessPoint_WithdrawScreenLogic:
     ENOP $2D
     IMMED $F
     NPREF SCRCURS
+    IMMED $B0
+    IMMED $CF
+    VWFENABLE
     POPALL
     ARFREE
     NPREF PRNICK
@@ -1941,6 +2261,14 @@ AccessPoint_WithdrawScreenLogic:
     NPREF SCRCURS
     DB STR_F0_F18
     PRINT
+    POPALL
+    VWFDISABLE
+    ARFREE
+    NPREF UO $85
+    POPALL
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $0
+    STR
     POPALL
     ARFREE
     NPREF WINWAIT
@@ -1992,6 +2320,13 @@ AccessPoint_WithdrawScreenLogic:
     NPREF FARCALL $F1
     POPALL
     POPALL
+    JAL .withdraw_labels
+    NPREF POPALL
+    ARFREE
+    IMMED $0
+    IMMED $0
+    VWFPAGE
+    POPALL
     ARFREE
     IMMED $0
     ENOP $2D
@@ -2003,9 +2338,13 @@ AccessPoint_WithdrawScreenLogic:
     NPREF WINCOORD
     POPALL
     ARFREE
+    IMMED $90
+    IMMED $9F
+    VWFENABLE
     DB STR_F0_F9A
     PRINT
     POPALL
+    VWFDISABLE
     ARFREE
     IMMED $0
     NPREF UO $F9
@@ -2039,6 +2378,93 @@ AccessPoint_WithdrawScreenLogic:
     ARFREE
     NPREF UO $5E
     POPALL
+    RET
+
+.withdraw_labels
+    ARFREE
+    IMMED $1
+    IMMED $1
+    SCRCURS
+    IMMED $7
+    IMMED $2F
+    VWFENABLE
+    DB STR_F0_WithdrawTitle
+    PRINT
+    POPALL
+    ARFREE
+    IMMED $C
+    IMMED $4
+    SCRCURS
+    DB STR_F0_ServerLabel
+    PRINT
+    POPALL
+    VWFDISABLE
+    RET
+
+.cache_server_bugs
+    INDIR $177
+    IMMED $0
+    STR
+    POPALL
+    INDIR $178
+    IMMED $8
+    STR
+    POPALL
+.cache_next
+    INDIR $178
+    INDIR $49C
+    CMP_GEQ
+    JMPT .cache_complete
+    IMMED $3A98
+    INDIR $178
+    ADD
+    PRED
+    IMMED $0
+    CMP_EQ
+    JMPT .cache_skip
+    IMMED $600
+    INDIR $177
+    ADD
+    INDIR
+    INDIR $178
+    STR
+    POPALL
+    ARFREE
+    INDIR $178
+    NPREF UO $E8
+    POPALL
+    ARFREE
+    INDIR $177
+    IMMED $0
+    VWFCACHE
+    NPREF UO $E4
+    POPALL
+    VWFDISABLE
+    ARFREE
+    INDIR $177
+    IMMED $1
+    VWFCACHE
+    INDIR $3E2
+    IMMED $FF
+    AND
+    NPREF UO $4D
+    POPALL
+    VWFDISABLE
+    INDIR $177
+    INDIR $177
+    IMMED $1
+    ADD
+    STR
+    POPALL
+.cache_skip
+    INDIR $178
+    INDIR $178
+    IMMED $1
+    ADD
+    STR
+    POPALL
+    JMP .cache_next
+.cache_complete
     RET
 
 AccessPoint_SaveScreenLogic:
@@ -2183,7 +2609,7 @@ AccessPoint_SaveScreenLogic:
     
     IMMED $6
     ENOP $2D
-    IMMED $9
+    IMMED $B
     NPREF SCRCURS
     POPALL
     ARFREE
@@ -3889,8 +4315,20 @@ AccessPoint_GuardianBrowserScreenLogic:
     IMMED $0
     STR
     POPALL
+    INDIR $179
+    IMMED $FFFF
+    STR
+    POPALL
+    INDIR $17A
+    IMMED $30
+    STR
+    POPALL
 
 .sub_f0_1e2a
+    INDIR $15D
+    INDIR $179
+    CMP_EQ
+    JMPT .browser_description_ready
     INDIR W_WindowManager_ContentsAttributes
     IMMED $2
     IMMED $4
@@ -3924,10 +4362,27 @@ AccessPoint_GuardianBrowserScreenLogic:
     NPREF WINCLR
     POPALL
     
+    INDIR $17A
+    INDIR $17A
+    IMMED $10
+    XOR
+    STR
+    POPALL
+    INDIR $17A
+    IMMED $20
+    CMP_EQ
+    JMPT .browser_description_first_buffer
+    IMMED $30
+    IMMED $3F
+    VWFENABLE
+    JMP .browser_description_print
+
+.browser_description_first_buffer
     IMMED $20
     IMMED $2F
     VWFENABLE
-    
+
+.browser_description_print
     JAL .sub_f0_2a26 ;$2a26
     
     VWFDISABLE
@@ -3944,6 +4399,12 @@ AccessPoint_GuardianBrowserScreenLogic:
     IMMED $0
     STR
     POPALL
+    INDIR $179
+    INDIR $15D
+    STR
+    POPALL
+
+.browser_description_ready
     INDIR $17B
     ARFREE
     NPREF SPRINPUT
@@ -6516,6 +6977,46 @@ AccessPoint_WebsiteZukanInnerScreen:
     IMMED $6
     ENOP $2D
     IMMED $6
+    NPREF UO $6C
+    POPALL
+    ARFREE
+    IMMED $9
+    ENOP $2D
+    IMMED $1
+    ENOP $2D
+    IMMED $B
+    ENOP $2D
+    IMMED $1
+    NPREF UO $6C
+    POPALL
+    ARFREE
+    IMMED $7
+    ENOP $2D
+    IMMED $2
+    ENOP $2D
+    IMMED $10
+    ENOP $2D
+    IMMED $2
+    NPREF UO $6C
+    POPALL
+    ARFREE
+    IMMED $C
+    ENOP $2D
+    IMMED $4
+    ENOP $2D
+    IMMED $11
+    ENOP $2D
+    IMMED $4
+    NPREF UO $6C
+    POPALL
+    ARFREE
+    IMMED $1
+    ENOP $2D
+    IMMED $9
+    ENOP $2D
+    IMMED $12
+    ENOP $2D
+    IMMED $D
     NPREF UO $6C
     POPALL
     ARFREE
