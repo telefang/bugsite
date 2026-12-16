@@ -2,6 +2,11 @@
     RET
 
 .sub_f3_4
+    ARFREE
+    IMMED $2
+    IMMED $F000
+    VWFCACHE
+    POPALL
     INDIR W_MobileMenu_ActiveScreen
     IMMED $63
     CMP_EQ
@@ -328,6 +333,8 @@
     NPREF FARCALL $F1
     POPALL
     POPALL
+    JAL .shopping_begin
+    POPALL
     INDIR W_MainScript_PortraitID
     INDIR $447
     STR
@@ -399,8 +406,7 @@
     NPREF WINCOORD
     POPALL
     ARFREE
-    DB STR_F3_302
-    NPREF PRINT
+    JAL .shopping_text_0
     POPALL
     ARFREE
     IMMED $0
@@ -433,13 +439,54 @@
     ARFREE
 
 .sub_f3_359
+    IMMED $4F0
+    IMMED $4FF
+    VWFENABLE
+    POPALL
     DB STR_F3_35A
     DB STR_F3_35F
     DB STR_F3_364
     NPREF WINCHOICE
     POPALL
+    VWFDISABLE
+    POPALL
+    ARFREE
+    IMMED $2
+    IMMED $C
+    SCRCURS
+    POPALL
+    IMMED $1
+    IMMED $200
+    VWFCACHE
+    POPALL
+    ARFREE
+    IMMED $2
+    IMMED $D
+    SCRCURS
+    POPALL
+    IMMED $2
+    IMMED $211
+    VWFCACHE
+    POPALL
+    ARFREE
+    IMMED $2
+    IMMED $E
+    SCRCURS
+    POPALL
+    IMMED $3
+    IMMED $221
+    VWFCACHE
+    POPALL
+
 
 .sub_f3_36c
+    JAL .shopping_commit
+    POPALL
+    ARFREE
+    IMMED $0
+    IMMED $0
+    WINCURS
+    POPALL
     POPALL
     ARFREE
     IMMED $2D00
@@ -627,6 +674,11 @@
     STR
     POPALL
     ARFREE
+    JAL .shopping_begin
+    POPALL
+    JAL .shopping_clear_choices
+    POPALL
+    ARFREE
     NPREF SPRWIPE
     POPALL
     INDIR W_MainScript_PortraitID
@@ -648,8 +700,7 @@
     NPREF SCRCURS
     POPALL
     ARFREE
-    DB STR_F3_510
-    NPREF PRINT
+    JAL .shopping_text_4
     POPALL
     INDIR $426
     IMMED $0
@@ -685,12 +736,7 @@
     IMMED $5
     NPREF WINCOORD
     POPALL
-    DB STR_F3_561
-    NOP
-    NOP
-    NOP
-    NOP
-    NPREF PRINT
+    JAL .shopping_text_5
     POPALL
     INDIR $73
     IMMED $5
@@ -730,7 +776,7 @@
     NPREF SCRCURS
     POPALL
     ARFREE
-    NPREF PRNAME
+    JAL .shopping_buy_name
     POPALL
     ARFREE
     IMMED $C
@@ -781,7 +827,7 @@
     NPREF SCRCURS
     POPALL
     ARFREE
-    NPREF PRNAME
+    JAL .shopping_buy_name
     POPALL
     ARFREE
     IMMED $C
@@ -832,7 +878,7 @@
     NPREF SCRCURS
     POPALL
     ARFREE
-    NPREF PRNAME
+    JAL .shopping_buy_name
     POPALL
     ARFREE
     IMMED $C
@@ -882,7 +928,7 @@
     NPREF SCRCURS
     POPALL
     ARFREE
-    NPREF PRNAME
+    JAL .shopping_buy_name
     POPALL
     ARFREE
     IMMED $C
@@ -933,7 +979,7 @@
     NPREF SCRCURS
     POPALL
     ARFREE
-    NPREF PRNAME
+    JAL .shopping_buy_name
     POPALL
     ARFREE
     IMMED $C
@@ -984,7 +1030,7 @@
     NPREF SCRCURS
     POPALL
     ARFREE
-    NPREF PRNAME
+    JAL .shopping_buy_name
     POPALL
     ARFREE
     IMMED $C
@@ -1026,6 +1072,8 @@
     JMP .sub_f3_584 ;$584
 
 .sub_f3_7fc
+    JAL .shopping_commit
+    POPALL
     INDIR $73
     IMMED $3
     STR
@@ -1268,6 +1316,8 @@
     SUB
     STR
     POPALL
+    JAL .shopping_hide_buy
+    POPALL
     RET
 
 .sub_f3_9ef
@@ -1320,6 +1370,8 @@
     IMMED $63
     CMP_GEQ
     JMPT .sub_f3_10c8 ;$10c8
+    JAL .shopping_begin
+    POPALL
     ARFREE
     IMMED $5
     ENOP $2D
@@ -1333,10 +1385,7 @@
     ARFREE
     NPREF WINCLR
     POPALL
-    DB STR_F3_A6F
-    NOP
-    NOP
-    NPREF PRINT
+    JAL .shopping_text_6
     POPALL
     INDIR $449
     IMMED $0
@@ -1377,7 +1426,7 @@
     STR
     POPALL
     ARFREE
-    NPREF TMAPSAV
+    JAL .shopping_snapshot
     POPALL
     INDIR $394
     IMMED $4F0
@@ -1615,8 +1664,7 @@
     NPREF UO $4D
     POPALL
     ARFREE
-    DB STR_F3_CD4
-    NPREF PRINT
+    JAL .shopping_text_22
     POPALL
     INDIR $73
     IMMED $5
@@ -1662,8 +1710,7 @@
     NPREF SCRCURS
     POPALL
     ARFREE
-    DB STR_F3_D34
-    NPREF PRINT
+    JAL .shopping_text_7
     POPALL
     INDIR $426
     IMMED $0
@@ -1691,7 +1738,7 @@
     STR
     POPALL
     ARFREE
-    NPREF UO $85
+    JAL .shopping_show
     POPALL
     INDIR W_WindowManager_ContentsAttributes
     IMMED $0
@@ -1726,11 +1773,13 @@
     IMMED $11
     NPREF WINCOORD
     POPALL
+    JAL .shopping_begin
+    POPALL
     ARFREE
     NPREF WINCLR
     POPALL
     ARFREE
-    NPREF PRNAME
+    JAL .shopping_name
     POPALL
     ARFREE
     DB STR_F3_DC2
@@ -1798,19 +1847,34 @@
 
 .sub_f3_e4a
     ARFREE
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_currency_E4B
     DB STR_F3_E4B
     NPREF PRINT
     POPALL
+    JMP .shopping_total_done_E4B
+.shopping_currency_E4B
+    DB STR_F3_ShoppingCurrency
+    PRINT
+    POPALL
+    ARFREE
+    JAL .shopping_text_21
+    POPALL
+.shopping_total_done_E4B
     INDIR $73
     IMMED $3
     STR
     POPALL
     ARFREE
+    JAL .shopping_commit
+    POPALL
+    ARFREE
     NPREF WINBRK
     POPALL
     ARFREE
-    DB STR_F3_E66
-    NPREF PRINT
+    JAL .shopping_text_8
     POPALL
     ARFREE
     NPREF FARCALL $107
@@ -1930,11 +1994,7 @@
     ARFREE
     NPREF WINCLR
     POPALL
-    DB STR_F3_F77
-    NOP
-    NOP
-    NOP
-    NPREF PRINT
+    JAL .shopping_text_9
     POPALL
     ARFREE
     NPREF WINWAIT
@@ -2114,8 +2174,7 @@
     NPREF WINCLR
     POPALL
     ARFREE
-    DB STR_F3_10E0
-    NPREF PRINT
+    JAL .shopping_text_10
     POPALL
     ARFREE
     NPREF WINBRK
@@ -3207,7 +3266,7 @@
     NPREF BLKENC
     POPALL
     ARFREE
-    NPREF PRNAME
+    JAL .shopping_name
     POPALL
 
 .sub_f3_1a59
@@ -3818,8 +3877,7 @@
     NPREF WINCLR
     POPALL
     ARFREE
-    DB STR_F3_1F49
-    NPREF PRINT
+    JAL .shopping_text_11
     POPALL
     ARFREE
     NPREF WINBRK
@@ -3860,8 +3918,7 @@
     NPREF WINCLR
     POPALL
     ARFREE
-    DB STR_F3_1FA1
-    NPREF PRINT
+    JAL .shopping_text_12
     POPALL
     ARFREE
     NPREF WINBRK
@@ -3920,8 +3977,7 @@
     NPREF WINCLR
     POPALL
     ARFREE
-    DB STR_F3_2018
-    NPREF PRINT
+    JAL .shopping_text_13
     POPALL
     ARFREE
     NPREF WINBRK
@@ -3966,8 +4022,7 @@
     NPREF WINCLR
     POPALL
     ARFREE
-    DB STR_F3_207A
-    NPREF PRINT
+    JAL .shopping_text_14
     POPALL
     ARFREE
     NPREF WINBRK
@@ -4027,6 +4082,8 @@
     OR
     STR
     POPALL
+    JAL .shopping_begin
+    POPALL
     INDIR W_MobileMenu_ActiveScreen
     IMMED $37
     CMP_NEQ
@@ -4055,8 +4112,7 @@
     NPREF SCRCURS
     POPALL
     ARFREE
-    DB STR_F3_2127
-    NPREF PRINT
+    JAL .shopping_text_15
     POPALL
     INDIR $426
     IMMED $0
@@ -4114,8 +4170,7 @@
     NPREF SCRCURS
     POPALL
     ARFREE
-    DB STR_F3_219D
-    NPREF PRINT
+    JAL .shopping_text_16
     POPALL
     INDIR $426
     IMMED $0
@@ -4173,8 +4228,7 @@
     NPREF SCRCURS
     POPALL
     ARFREE
-    DB STR_F3_2213
-    NPREF PRINT
+    JAL .shopping_text_17
     POPALL
     INDIR $426
     IMMED $0
@@ -4210,8 +4264,7 @@
     NPREF WINCURS
     POPALL
     ARFREE
-    DB STR_F3_225D
-    NPREF PRINT
+    JAL .shopping_text_18
     POPALL
     INDIR W_WindowManager_ContentsAttributes
     IMMED $0
@@ -4256,7 +4309,7 @@
     STR
     POPALL
     ARFREE
-    NPREF TMAPSAV
+    JAL .shopping_snapshot
     POPALL
     INDIR W_MobileMenu_ActiveScreen
     IMMED $37
@@ -4451,8 +4504,7 @@
     NPREF UO $4D
     POPALL
     ARFREE
-    DB STR_F3_2476
-    NPREF PRINT
+    JAL .shopping_text_22
     POPALL
     INDIR $73
     IMMED $5
@@ -4490,7 +4542,7 @@
     STR
     POPALL
     ARFREE
-    NPREF UO $85
+    JAL .shopping_show
     POPALL
     INDIR W_WindowManager_ContentsAttributes
     IMMED $0
@@ -4515,11 +4567,13 @@
     IMMED $0
     CMP_EQ
     JMPT .sub_f3_266d ;$266d
+    JAL .shopping_begin
+    POPALL
     ARFREE
     NPREF WINCLR
     POPALL
     ARFREE
-    NPREF PRNAME
+    JAL .shopping_name
     POPALL
     ARFREE
     DB STR_F3_2504
@@ -4562,6 +4616,9 @@
 
 .sub_f3_2558
     ARFREE
+    JAL .shopping_commit
+    POPALL
+    ARFREE
     NPREF WINBRK
     POPALL
     INDIR $73
@@ -4575,9 +4632,22 @@
     NPREF UO $4D
     POPALL
     ARFREE
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_currency_2573
     DB STR_F3_2573
     NPREF PRINT
     POPALL
+    JMP .shopping_total_done_2573
+.shopping_currency_2573
+    DB STR_F3_ShoppingCurrency
+    PRINT
+    POPALL
+    ARFREE
+    JAL .shopping_text_21
+    POPALL
+.shopping_total_done_2573
     INDIR $73
     IMMED $3
     STR
@@ -4586,8 +4656,7 @@
     NPREF WINBRK
     POPALL
     ARFREE
-    DB STR_F3_258E
-    NPREF PRINT
+    JAL .shopping_text_19
     POPALL
     ARFREE
     NPREF FARCALL $107
@@ -4670,8 +4739,7 @@
     NPREF WINCLR
     POPALL
     ARFREE
-    DB STR_F3_2645
-    NPREF PRINT
+    JAL .shopping_text_20
     POPALL
     ARFREE
     NPREF WINWAIT
@@ -5957,6 +6025,585 @@
     INDIR W_LCDC_PokeTileY
     INDIR $177
     STR
+    POPALL
+    RET
+
+.shopping_text_0
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_0
+    ARFREE
+    DB STR_F3_302
+    PRINT
+    POPALL
+    RET
+.shopping_cached_0
+    ARFREE
+    IMMED $0
+    IMMED $82C0
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_1
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_1
+    ARFREE
+    DB STR_F3_35A
+    PRINT
+    POPALL
+    RET
+.shopping_cached_1
+    ARFREE
+    IMMED $1
+    IMMED $82C0
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_2
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_2
+    ARFREE
+    DB STR_F3_35F
+    PRINT
+    POPALL
+    RET
+.shopping_cached_2
+    ARFREE
+    IMMED $2
+    IMMED $82C0
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_3
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_3
+    ARFREE
+    DB STR_F3_364
+    PRINT
+    POPALL
+    RET
+.shopping_cached_3
+    ARFREE
+    IMMED $3
+    IMMED $82C0
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_4
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_4
+    ARFREE
+    DB STR_F3_510
+    PRINT
+    POPALL
+    RET
+.shopping_cached_4
+    ARFREE
+    IMMED $4
+    IMMED $82CC
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_5
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_5
+    ARFREE
+    DB STR_F3_561
+    PRINT
+    POPALL
+    RET
+.shopping_cached_5
+    ARFREE
+    IMMED $5
+    IMMED $82C0
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_6
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_6
+    ARFREE
+    DB STR_F3_A6F
+    PRINT
+    POPALL
+    RET
+.shopping_cached_6
+    ARFREE
+    IMMED $6
+    IMMED $82C0
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_7
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_7
+    ARFREE
+    DB STR_F3_D34
+    PRINT
+    POPALL
+    RET
+.shopping_cached_7
+    ARFREE
+    IMMED $7
+    IMMED $82CC
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_8
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_8
+    ARFREE
+    DB STR_F3_E66
+    PRINT
+    POPALL
+    RET
+.shopping_cached_8
+    ARFREE
+    IMMED $8
+    IMMED $82DD
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_9
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_9
+    ARFREE
+    DB STR_F3_F77
+    PRINT
+    POPALL
+    RET
+.shopping_cached_9
+    ARFREE
+    IMMED $9
+    IMMED $82D2
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_10
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_10
+    ARFREE
+    DB STR_F3_10E0
+    PRINT
+    POPALL
+    RET
+.shopping_cached_10
+    ARFREE
+    IMMED $A
+    IMMED $82D2
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_11
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_11
+    ARFREE
+    DB STR_F3_1F49
+    PRINT
+    POPALL
+    RET
+.shopping_cached_11
+    ARFREE
+    IMMED $B
+    IMMED $82D2
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_12
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_12
+    ARFREE
+    DB STR_F3_1FA1
+    PRINT
+    POPALL
+    RET
+.shopping_cached_12
+    ARFREE
+    IMMED $C
+    IMMED $82D2
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_13
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_13
+    ARFREE
+    DB STR_F3_2018
+    PRINT
+    POPALL
+    RET
+.shopping_cached_13
+    ARFREE
+    IMMED $D
+    IMMED $82D2
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_14
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_14
+    ARFREE
+    DB STR_F3_207A
+    PRINT
+    POPALL
+    RET
+.shopping_cached_14
+    ARFREE
+    IMMED $E
+    IMMED $82D2
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_15
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_15
+    ARFREE
+    DB STR_F3_2127
+    PRINT
+    POPALL
+    RET
+.shopping_cached_15
+    ARFREE
+    IMMED $F
+    IMMED $82CC
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_16
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_16
+    ARFREE
+    DB STR_F3_219D
+    PRINT
+    POPALL
+    RET
+.shopping_cached_16
+    ARFREE
+    IMMED $10
+    IMMED $82CC
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_17
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_17
+    ARFREE
+    DB STR_F3_2213
+    PRINT
+    POPALL
+    RET
+.shopping_cached_17
+    ARFREE
+    IMMED $11
+    IMMED $82CC
+    VWFCACHE
+    POPALL
+    INDIR W_LCDC_PokeTileX
+    INDIR W_LCDC_PokeTileX
+    IMMED $1
+    ADD
+    STR
+    POPALL
+    RET
+
+.shopping_text_18
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_18
+    ARFREE
+    DB STR_F3_225D
+    PRINT
+    POPALL
+    RET
+.shopping_cached_18
+    ARFREE
+    IMMED $12
+    IMMED $82D2
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_19
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_19
+    ARFREE
+    DB STR_F3_258E
+    PRINT
+    POPALL
+    RET
+.shopping_cached_19
+    ARFREE
+    IMMED $13
+    IMMED $82DD
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_20
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_20
+    ARFREE
+    DB STR_F3_2645
+    PRINT
+    POPALL
+    RET
+.shopping_cached_20
+    ARFREE
+    IMMED $14
+    IMMED $82D2
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_21
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_21
+    ARFREE
+    DB STR_F3_ShoppingTotal
+    PRINT
+    POPALL
+    RET
+.shopping_cached_21
+    ARFREE
+    IMMED $15
+    IMMED $82E5
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_22
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_22
+    ARFREE
+    DB STR_F3_ShoppingEquals
+    PRINT
+    POPALL
+    RET
+.shopping_cached_22
+    ARFREE
+    IMMED $16
+    IMMED $82EB
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_text_23
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_23
+    ARFREE
+    DB STR_F3_ShoppingEmpty
+    PRINT
+    POPALL
+    RET
+.shopping_cached_23
+    ARFREE
+    IMMED $17
+    IMMED $82D2
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_name
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_cached_name
+    ARFREE
+    NPREF PRNAME
+    POPALL
+    RET
+.shopping_cached_name
+    ARFREE
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $39
+    CMP_NEQ
+    JMPT .shopping_item_name
+    INDIR $3F6
+    IMMED $FF
+    AND
+    JMP .shopping_confirmation_id
+.shopping_item_name
+    INDIR $394
+.shopping_confirmation_id
+    IMMED $83D2
+    VWFCACHE
+    POPALL
+    RET
+.shopping_buy_name
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_list_name
+    ARFREE
+    NPREF PRNAME
+    POPALL
+    RET
+.shopping_list_name
+    ARFREE
+    INDIR $173
+    INDIR W_MainScript_PortraitID
+    IMMED $10
+    MUL
+    INDIR W_MainScript_PortraitID
+    IMMED $1
+    CMP_EQ
+    JMPT .shopping_name_alias
+    INDIR W_MainScript_PortraitID
+    IMMED $2
+    CMP_NEQ
+    JMPT .shopping_name_target
+.shopping_name_alias
+    IMMED $1
+    ADD
+.shopping_name_target
+    IMMED $300
+    ADD
+    VWFCACHE
+    POPALL
+    RET
+
+
+.shopping_hide_buy
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_hide_buy_cached
+    RET
+.shopping_hide_buy_cached
+    ARFREE
+    IMMED $3
+    IMMED $F000
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_clear_choices
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_clear_choices_cached
+    RET
+.shopping_clear_choices_cached
+    ARFREE
+    IMMED $0
+    IMMED $B
+    IMMED $13
+    IMMED $11
+    WINCOORD
+    POPALL
+    ARFREE
+    WINCLR
+    POPALL
+    RET
+
+.shopping_begin
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_begin_cached
+    RET
+.shopping_begin_cached
+    ARFREE
+    IMMED $0
+    IMMED $F000
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_commit
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_commit_cached
+    RET
+.shopping_commit_cached
+    ARFREE
+    IMMED $1
+    IMMED $F000
+    VWFCACHE
+    POPALL
+    RET
+
+.shopping_snapshot
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_begin_cached
+    ARFREE
+    TMAPSAV
+    POPALL
+    RET
+
+.shopping_show
+    INDIR $447
+    IMMED $18
+    CMP_LT
+    JMPT .shopping_commit_cached
+    ARFREE
+    NPREF UO $85
     POPALL
     RET
     FGAME

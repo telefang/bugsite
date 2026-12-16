@@ -101,9 +101,35 @@
     IMMED $1
     NPREF SCRCURS
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $E
+    SUB
+    IMMED $2
+    CMP_LT
+    JMPT .formation_name_0
+    JMP .name_font_ready_0
+.formation_name_0
+    ARFREE
+    IMMED $3C0
+    IMMED $3C9
+    VWFENABLE
+    POPALL
+.name_font_ready_0
     ARFREE
     NPREF PRNICK
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $E
+    SUB
+    IMMED $2
+    CMP_LT
+    JMPT .formation_name_done_0
+    JMP .name_printed_0
+.formation_name_done_0
+    ARFREE
+    VWFDISABLE
+    POPALL
+.name_printed_0
     ARFREE
     IMMED $9
     ENOP $2D
@@ -257,9 +283,35 @@
     IMMED $5
     NPREF SCRCURS
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $E
+    SUB
+    IMMED $2
+    CMP_LT
+    JMPT .formation_name_1
+    JMP .name_font_ready_1
+.formation_name_1
+    ARFREE
+    IMMED $3CA
+    IMMED $3D3
+    VWFENABLE
+    POPALL
+.name_font_ready_1
     ARFREE
     NPREF PRNICK
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $E
+    SUB
+    IMMED $2
+    CMP_LT
+    JMPT .formation_name_done_1
+    JMP .name_printed_1
+.formation_name_done_1
+    ARFREE
+    VWFDISABLE
+    POPALL
+.name_printed_1
     ARFREE
     IMMED $9
     ENOP $2D
@@ -413,9 +465,35 @@
     IMMED $9
     NPREF SCRCURS
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $E
+    SUB
+    IMMED $2
+    CMP_LT
+    JMPT .formation_name_2
+    JMP .name_font_ready_2
+.formation_name_2
+    ARFREE
+    IMMED $3D4
+    IMMED $3DD
+    VWFENABLE
+    POPALL
+.name_font_ready_2
     ARFREE
     NPREF PRNICK
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $E
+    SUB
+    IMMED $2
+    CMP_LT
+    JMPT .formation_name_done_2
+    JMP .name_printed_2
+.formation_name_done_2
+    ARFREE
+    VWFDISABLE
+    POPALL
+.name_printed_2
     ARFREE
     IMMED $9
     ENOP $2D

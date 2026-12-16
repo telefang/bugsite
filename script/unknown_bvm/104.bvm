@@ -90,6 +90,12 @@
     IMMED $5
     NPREF PALLD
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $3
+    SUB
+    IMMED $4
+    CMP_LT
+    JMPT .stats_portrait_cache
     ARFREE
     INDIR W_MainScript_PortraitID
     IMMED $226
@@ -104,6 +110,13 @@
     IMMED $1
     NPREF RESLD
     POPALL
+    JMP .stats_portrait_loaded
+.stats_portrait_cache
+    ARFREE
+    INDIR W_MainScript_PortraitID
+    VWFBUG
+    POPALL
+.stats_portrait_loaded
     INDIR W_MainScript_WindowYPos
     IMMED $1
     AND

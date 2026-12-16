@@ -5,12 +5,58 @@ MainScript_YesNoChoice::
     ARFREE
     NPREF TMAPSAV
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $22
+    SUB
+    IMMED $3
+    CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $37
+    SUB
+    IMMED $3
+    CMP_LT
+    AND
+    JMPT .shopping_font
+    JMP .choice_font_ready
+.shopping_font
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $39
+    CMP_NEQ
+    JMPT .shopping_standard_font
+    IMMED $1EE
+    IMMED $1F3
+    VWFENABLE
+    POPALL
+    JMP .choice_font_ready
+.shopping_standard_font
+    IMMED $1EA
+    IMMED $1EF
+    VWFENABLE
+    POPALL
+.choice_font_ready
     ARFREE
     DB STR_107_9
     ENOP $2D
     DB STR_107_E
     NPREF WINCHOICE
     POPALL
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $22
+    SUB
+    IMMED $3
+    CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $37
+    SUB
+    IMMED $3
+    CMP_LT
+    AND
+    JMPT .shopping_font_done
+    JMP .choice_font_done
+.shopping_font_done
+    VWFDISABLE
+    POPALL
+.choice_font_done
     ARFREE
     IMMED $0
     ENOP $2D

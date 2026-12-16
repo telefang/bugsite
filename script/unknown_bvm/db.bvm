@@ -196,7 +196,23 @@
     NPREF SCRCURS
     POPALL
     ARFREE
+    INDIR $17A
+    IMMED $A
+    MUL
+    IMMED $3C0
+    ADD
+    INDIR $17A
+    IMMED $A
+    MUL
+    IMMED $3C9
+    ADD
+    VWFENABLE
+    POPALL
+    ARFREE
     NPREF UO $E4
+    POPALL
+    ARFREE
+    VWFDISABLE
     POPALL
     ARFREE
     IMMED $6

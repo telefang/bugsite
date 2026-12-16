@@ -33,4 +33,10 @@ which is not recommended.
 
 # Building
 
-The project uses a makefile, so just run `make`.
+The project uses a makefile:
+
+| Command | ROMs built |
+| --- | --- |
+| `make` | Alpha and Beta, without the debug menu |
+| `make debug` | Alpha and Beta, with the debug menu |
+| `make all` | Both pairs |
