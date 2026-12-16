@@ -141,7 +141,7 @@ $(C9_SOURCES:%=$(BUILD_DIR)/%): $(BUILD_DIR)/%.bvm: %.bvm Makefile
 		entry = re.compile(r"^(\.sub_c9_2b[ \t]*(?:;[^\n]*)?\n)" \
 			r"(?:[ \t]+JAL[ \t]+\.sub_c9_671[ \t]*(?:;[^\n]*)?\n" \
 			r"[ \t]+NPREF[ \t]+POPALL[ \t]*(?:;[^\n]*)?\n)?", re.MULTILINE); \
-		call = "    JAL .sub_c9_671\n    NPREF POPALL\n" if sys.argv[3] == "1" else ""; \
+		call = "    JAL .sub_c9_671\n    NPREF POPALL\n" if sys.argv[3] == "0" else ""; \
 		result, count = entry.subn(lambda match: match[1] + call, source); \
 		count == 1 or sys.exit("Expected exactly one .sub_c9_2b entry in c9.bvm"); \
 		Path(sys.argv[2]).write_text(result, encoding="utf-8")' "$<" "$@" "$(DEBUG)"
@@ -211,6 +211,9 @@ $(BUILD_DIR)/component/mobilemenu/static_text.2bpp $(BUILD_DIR)/component/mobile
 
 $(BUILD_DIR)/component/mobilemenu/items/footer.2bpp $(BUILD_DIR)/component/mobilemenu/items/vaccine.bin $(BUILD_DIR)/component/mobilemenu/items/chips.bin $(BUILD_DIR)/component/mobilemenu/items/keys.bin $(BUILD_DIR)/component/mobilemenu/items/vaccine.tmap.bin $(BUILD_DIR)/component/mobilemenu/items/chips.tmap.bin $(BUILD_DIR)/component/mobilemenu/items/keys.tmap.bin &: script/bugvm_strings_system.csv script/keyitems.csv script/chips.csv script/unknown_bvm/dc.bvm script/unknown_bvm/dd.bvm component/mobilemenu/vaccine_items/tilemap.btmap.csv component/mobilemenu/chip_items/tilemap.btmap.csv component/mobilemenu/password_items/tilemap.btmap.csv $(BUILD_DIR)/component/mainscript/themes/normal/font_vwf.2bpp $(BUILD_DIR)/component/mainscript/themes/normal/metrics.metrics script/charmap.txt utilities/item_menu_cache.py
 	@$(PYTHON) utilities/item_menu_cache.py $< $(BUILD_DIR)/component/mainscript/themes/normal/font_vwf.2bpp $(BUILD_DIR)/component/mainscript/themes/normal/metrics.metrics script/charmap.txt script/keyitems.csv script/chips.csv script/unknown_bvm/dc.bvm script/unknown_bvm/dd.bvm component/mobilemenu/vaccine_items/tilemap.btmap.csv component/mobilemenu/chip_items/tilemap.btmap.csv component/mobilemenu/password_items/tilemap.btmap.csv $(BUILD_DIR)/component/mobilemenu/items
+
+$(BUILD_DIR)/component/shopping/text.bin: script/bugvm_strings_system.csv $(BUILD_DIR)/component/mainscript/themes/normal/font_vwf.2bpp $(BUILD_DIR)/component/mainscript/themes/normal/metrics.metrics script/charmap.txt utilities/shop_menu_cache.py
+	@$(PYTHON) utilities/shop_menu_cache.py $(BUILD_DIR)
 
 $(addprefix $(BUILD_DIR)/component/mobilemenu/bugs/,formation.2bpp formation.tmap.bin formation_swap.tmap.bin formation_reserve.tmap.bin stats_hp.2bpp stats_parameters.2bpp stats_moves.2bpp stats_resistances.2bpp stats_hp.tmap.bin stats_parameters.tmap.bin stats_moves.tmap.bin stats_resistances.tmap.bin lineup.2bpp party.2bpp chip.2bpp moves.2bpp lineup.tmap.bin party.tmap.bin chip.tmap.bin moves.tmap.bin descriptions_0.bin descriptions_1.bin descriptions_2.bin descriptions_3.bin) &: script/bugvm_strings_system.csv script/unknown_bvm/de.bvm component/mobilemenu/bug_lineup/tilemap.btmap.csv component/mobilemenu/bug_party/tilemap.btmap.csv script/unknown_res/c0c.bin script/unknown_res/c0d.bin script/unknown_res/c0e.bin script/unknown_res/c01.bin script/unknown_res/c02.bin script/unknown_res/c03.bin script/unknown_res/c04.bin script/unknown_res/c05.bin script/unknown_res/c06.bin $(BUILD_DIR)/component/mainscript/themes/normal/font_vwf.2bpp $(BUILD_DIR)/component/mainscript/themes/normal/metrics.metrics script/charmap.txt utilities/bug_menu_cache.py
 	@$(PYTHON) utilities/bug_menu_cache.py $(BUILD_DIR)

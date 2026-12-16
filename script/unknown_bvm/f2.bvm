@@ -250,6 +250,12 @@
     SUB
     IMMED $3
     CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $37
+    SUB
+    IMMED $2
+    CMP_LT
+    AND
     INDIR $448
     IMMED $3
     CMP_LT
@@ -344,6 +350,10 @@
     JMP .list_window_shown
 .show_list_window
     INDIR W_MobileMenu_ActiveScreen
+    IMMED $39
+    CMP_EQ
+    JMPT .list_window_shown
+    INDIR W_MobileMenu_ActiveScreen
     IMMED $7
     CMP_NEQ
     JMPT .original_list_window
@@ -378,6 +388,12 @@
     SUB
     IMMED $3
     CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $37
+    SUB
+    IMMED $2
+    CMP_LT
+    AND
     INDIR $448
     IMMED $3
     CMP_LT
@@ -400,6 +416,12 @@
     SUB
     IMMED $3
     CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $37
+    SUB
+    IMMED $2
+    CMP_LT
+    AND
     INDIR $448
     IMMED $3
     CMP_LT
@@ -1071,6 +1093,20 @@
     JMP .empty_list_ready
 .ordinary_empty_list
     INDIR W_MobileMenu_ActiveScreen
+    IMMED $37
+    SUB
+    IMMED $3
+    CMP_LT
+    JMPT .shopping_empty_font
+    JMP .ordinary_empty_font
+.shopping_empty_font
+    IMMED $17
+    IMMED $82D2
+    VWFCACHE
+    POPALL
+    JMP .empty_list_ready
+.ordinary_empty_font
+    INDIR W_MobileMenu_ActiveScreen
     IMMED $7
     CMP_EQ
     JMPT .empty_chip_list
@@ -1079,6 +1115,12 @@
     SUB
     IMMED $3
     CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $37
+    SUB
+    IMMED $2
+    CMP_LT
+    AND
     INDIR $448
     IMMED $3
     CMP_LT
@@ -1232,6 +1274,12 @@
     SUB
     IMMED $3
     CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $37
+    SUB
+    IMMED $2
+    CMP_LT
+    AND
     INDIR $448
     IMMED $3
     CMP_LT
@@ -1283,6 +1331,12 @@
     SUB
     IMMED $3
     CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $37
+    SUB
+    IMMED $2
+    CMP_LT
+    AND
     INDIR $448
     IMMED $3
     CMP_LT
@@ -1426,6 +1480,17 @@
     JMP .sub_f2_7f2 ;$7f2
 
 .sub_f2_8d3
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $39
+    CMP_NEQ
+    JMPT .ordinary_page_commit
+    ARFREE
+    INDIR $7A
+    INDIR $451
+    VWFPAGE
+    POPALL
+    RET
+.ordinary_page_commit
     INDIR W_MobileMenu_ActiveScreen
     IMMED $B
     CMP_EQ
@@ -1624,6 +1689,31 @@
     RET
 
 .sub_f2_9f0
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $39
+    CMP_NEQ
+    JMPT .ordinary_server_name
+    ARFREE
+    INDIR W_MainScript_WindowYPos
+    INDIR $176
+    WINCURS
+    POPALL
+    INDIR W_MainScript_PortraitID
+    IMMED $8
+    ADD
+    NPREF UO $E8
+    POPALL
+    INDIR $176
+    IMMED $0
+    VWFCACHE
+    POPALL
+    ARFREE
+    NPREF UO $E4
+    POPALL
+    VWFDISABLE
+    POPALL
+    RET
+.ordinary_server_name
     INDIR W_MobileMenu_ActiveScreen
     IMMED $1B
     CMP_EQ

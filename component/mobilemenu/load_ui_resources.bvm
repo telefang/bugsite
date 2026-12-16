@@ -1781,6 +1781,23 @@ MobileMenu_LoadUIResources:
 
 .load_selected_resources
     INDIR W_MobileMenu_ActiveScreen
+    IMMED $37
+    SUB
+    IMMED $2
+    CMP_LT
+    JMPT .shopping_item_tilemap
+    JMP .shopping_tilemap_selected
+.shopping_item_tilemap
+    INDIR W_MainScript_WindowXPos
+    IMMED $FEF
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $37
+    SUB
+    SUB
+    STR
+    POPALL
+.shopping_tilemap_selected
+    INDIR W_MobileMenu_ActiveScreen
     IMMED $B
     SUB
     IMMED $3
@@ -2122,5 +2139,25 @@ MobileMenu_LoadUIResources:
     POPALL
 
 .sub_f1_fd5
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $37
+    SUB
+    IMMED $2
+    CMP_LT
+    JMPT .shopping_footer
+    RET
+.shopping_footer
+    ARFREE
+    IMMED $FF5
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $37
+    SUB
+    IMMED $10
+    MUL
+    IMMED $E
+    IMMED $8F00
+    IMMED $0
+    VWFLOAD
+    POPALL
     RET
     FGAME
