@@ -111,7 +111,6 @@ WindowManager_ADVICE_FlushCompositionArea::
     
 .headOverflow
     ld a, [W_WindowManager_VWFRingStart]
-    inc a
 
 .nextTilePtrCalc
     ld de, $8800
@@ -1476,6 +1475,34 @@ WindowManager_ADVICE_OpVWFLOAD::
     ld a, [W_Bug_StaticCount]
     ld hl, $D400
     call PatchSupport_ReadTileStrip
+    ld a, [W_MobileMenu_ActiveScreen]
+    cp 8
+    jr nz, .staticStaged
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_Bug_StaticCount]
+    dec a
+    push af
+    xor a
+    ld [W_Bug_StaticCount], a
+    ldh [REG_VBK], a
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld hl, $8C00
+    ld de, $D400
+    di
+.staticWaitVisible
+    ldh a, [REG_LY]
+    cp 144
+    jr nc, .staticWaitVisible
+.staticWaitVBlank
+    ldh a, [REG_LY]
+    cp 144
+    jr c, .staticWaitVBlank
+    pop af
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+    ei
+.staticStaged
     pop af
     ldh [REG_VBK], a
     pop af
@@ -2887,7 +2914,7 @@ WindowManager_ADVICE_MoveDescription::
     pop af
     ld c, a
     ld hl, $DA00
-    ld a, 36
+    ld a, 54
     call PatchSupport_ReadTileStrip
     ld a, 5
     ldh [REG_SVBK], a
@@ -2920,9 +2947,16 @@ WindowManager_ADVICE_MoveDescription::
     call .field
     ld a, 1
     ld [W_LCDC_PokeTileX], a
-    ld a, 12
+    ld a, 11
     ld [W_LCDC_PokeTileY], a
     ld a, $92
+    ld b, 18
+    call .field
+    ld a, 1
+    ld [W_LCDC_PokeTileX], a
+    ld a, 12
+    ld [W_LCDC_PokeTileY], a
+    ld a, $A4
     ld b, 18
     call .field
     pop af
@@ -3040,7 +3074,7 @@ WindowManager_ADVICE_BugTextCommit::
     ldh [REG_SVBK], a
     ld de, $DA00
     ld hl, $8800
-    ld a, 35
+    ld a, 53
     call WindowManager_ADVICE_OpVWFPAGE.dma
 .ready
     ld a, 5

@@ -212,8 +212,8 @@ records = bytearray()
 for index in range(234):
     record = bytearray([255])*1024
     lines = descriptions.get(index,'').split('\\')
-    if len(lines)>2:
-        raise ValueError(f'Move {index} has more than two description lines')
+    if len(lines)>3:
+        raise ValueError(f'Move {index} has more than three description lines')
     for line,text in enumerate(lines):
         record[line*288:(line+1)*288] = bitmap(text,18)
     records.extend(record)
