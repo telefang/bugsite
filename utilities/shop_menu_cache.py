@@ -38,6 +38,12 @@ for label, tiles in auction_fields:
         key, part = label.rsplit('_', 1)
         strings['STR_F3_'+label] = strings['STR_F3_'+key].split('\\')[int(part)]
 fields.extend(auction_fields)
+for label, tiles in [('1DE1', 15), ('1E01', 5), ('277C', 2), ('278F', 4),
+                     ('27A6', 4), ('27BB', 4), ('27CF', 3), ('27E5', 5)]:
+    strings['STR_F3_Browser'+label] = strings['STR_F0_'+label]
+    fields.append(('Browser'+label, tiles))
+strings['STR_F3_BrowserBlank'] = ''
+fields.append(('BrowserBlank', 1))
 while len(fields) < 96:
     label = 'AuctionPadding'+str(len(fields))
     strings['STR_F3_'+label] = ''
