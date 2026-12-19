@@ -40,3 +40,11 @@ The project uses a makefile:
 | `make` | Alpha and Beta, without the debug menu |
 | `make debug` | Alpha and Beta, with the debug menu |
 | `make all` | Both pairs |
+
+# AI Usage
+
+Codex (GPT-6.1 Sol High) was used on this project for the following:
+- Fixing some issues related to the VWF implementation (Bug Fixing)
+- Applying the VWF to certain screens/menus that didn't have it yet (Automation/Problem Solving)
+- Inserting new strings into certain tilemaps (Automation)
+- Changes to the Makefile to allow building the Debug variant for testing (Automation)

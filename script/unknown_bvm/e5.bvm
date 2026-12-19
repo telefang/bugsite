@@ -94,6 +94,9 @@
     OR
     STR
     POPALL
+    IMMED $100
+    IMMED $1FF
+    VWFENABLE
     INDIR W_MainScript_WindowXPos
     IMMED $0
     STR
@@ -617,6 +620,7 @@
     ARFREE
     NPREF UO $5E
     POPALL
+    VWFDISABLE
     RET
 
 .sub_e5_58b
@@ -1283,365 +1287,469 @@
 
 .sub_e5_b0f
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_B10
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_b1a
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_B1B
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_b35
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_B36
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_b48
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_B49
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_b63
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_B64
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_b74
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_B75
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_b8f
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_B90
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_b9d
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_B9E
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_bb8
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_BB9
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_bc6
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_BC7
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_be1
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_BE2
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_bfc
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_BFD
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_c17
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_C18
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_c23
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_C24
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_c2e
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_C2F
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_c49
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_C4A
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_c64
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_C65
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_c7f
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_C80
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_c89
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_C8A
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_ca4
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_CA5
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_cbf
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_CC0
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_cda
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_CDB
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_ce8
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_CE9
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_d03
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_D04
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_d1e
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_D1F
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_d39
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_D3A
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_d54
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_D55
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_d6f
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_D70
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_d8a
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_D8B
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_da5
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_DA6
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_dc0
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_DC1
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_ddb
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_DDC
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_df6
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_DF7
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_e01
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_E02
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_e1c
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_E1D
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_e2a
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_E2B
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_e45
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_E46
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_e60
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_E61
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_e70
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_E71
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_e8b
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_E8C
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_ea6
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_EA7
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_eb7
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_EB8
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_ec6
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_EC7
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_edf
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_EE0
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_efa
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_EFB
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_f15
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_F16
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_f30
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_F31
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_f47
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_F48
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_f62
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_F63
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_f6d
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_F6E
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_f88
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_F89
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
 
 .sub_e5_f94
     ARFREE
+    IMMED $0
+    IMMED $A0
     DB STR_E5_F95
-    NPREF PRINT
+    NPREF VWFCENTER
     POPALL
     RET
     FGAME

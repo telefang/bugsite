@@ -1718,6 +1718,9 @@ WindowManager_ADVICE_OpVWFCENTER::
     ld b, a
     and 7
     ld [W_WindowManager_CompositionShift], a
+    ld a, [W_WindowManager_CompositionState]
+    and $F1
+    ld [W_WindowManager_CompositionState], a
     ld a, b
     srl a
     srl a
@@ -1737,7 +1740,7 @@ WindowManager_ADVICE_OpVWFCENTER::
     dec b
     jr nz, .clear
     pop bc
-    call WindowManager_PrintText
+    call PatchSupport_PrintText
     pop af
     ldh [REG_SVBK], a
     ret
