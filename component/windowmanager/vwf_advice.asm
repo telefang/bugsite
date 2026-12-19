@@ -3448,15 +3448,44 @@ WindowManager_ADVICE_ShopField::
     ld [W_Shop_Bank], a
     ld a, d
     and $7F
+    cp 8
+    jr z, .mapOnly
+    cp 5
+    jr z, .logTarget
+    cp 6
+    jr nz, .fieldType
+.logTarget
+    push af
+    ld a, [W_Auction_LogSlot]
+    swap a
+    add $21
+    ld [W_Shop_Target], a
+    ld a, [W_Auction_LogSlot]
+    inc a
+    cp 3
+    jr c, .logSlotReady
+    xor a
+.logSlotReady
+    ld [W_Auction_LogSlot], a
+    pop af
+    sub 1
+.fieldType
+    cp 4
+    jr z, .player
+    cp 5
+    jr z, .static
     cp 2
-    jr nz, .name
+    jp nz, .name
+.static
     ld d, c
     ld e, 0
     sla d
     ld bc, $FDF
     push de
-    call PatchSupport_ReadBugFSFile
-    ld a, [W_PatchUtils_FileBuffer]
+    ld hl, $D000
+    ld a, 1
+    call PatchSupport_ReadTileStrip
+    ld a, [$D000]
     ld b, a
     ld a, 5
     ldh [REG_SVBK], a
@@ -3465,7 +3494,19 @@ WindowManager_ADVICE_ShopField::
     pop de
     ld e, 16
     ld bc, $FDF
-    jr .read
+    jp .read
+.mapOnly
+    ld a, c
+    ld [W_Shop_Width], a
+    jp .queuedMap
+.player
+    ld a, [W_Auction_NameX]
+    ld [W_LCDC_PokeTileX], a
+    ld a, [W_Auction_NameY]
+    ld [W_LCDC_PokeTileY], a
+    ld a, 8
+    ld [W_Shop_Width], a
+    jp .loaded
 .name
     ld a, [W_MobileMenu_ActiveScreen]
     cp $39
@@ -3483,6 +3524,12 @@ WindowManager_ADVICE_ShopField::
     cp $38
     jr z, .chip
     cp $39
+    jr z, .bug
+    cp $3A
+    jr z, .key
+    cp $3B
+    jr z, .chip
+    cp $3C
     jr z, .bug
     ld a, [$CC8E]
     cp $18
@@ -3679,6 +3726,7 @@ WindowManager_ADVICE_ShopField::
     ld [W_Shop_QueueEnd], a
     ld a, d
     ld [W_Shop_QueueEnd + 1], a
+.queuedMap
     ld a, [W_LCDC_SetAttrVal]
     push af
     and $F7
@@ -3721,6 +3769,14 @@ WindowManager_ADVICE_ShopBatch::
     ld a, 5
     ldh [REG_SVBK], a
     ld a, e
+    cp 7
+    jp z, .nameCursor
+    cp 6
+    jr z, .auctionLabels
+    cp 4
+    jr z, .marquee
+    cp 5
+    jr z, .newline
     cp 2
     jp z, .reset
     cp 3
@@ -3739,6 +3795,28 @@ WindowManager_ADVICE_ShopBatch::
     ld [W_Shop_QueueEnd], a
     ld a, $D4
     ld [W_Shop_QueueEnd + 1], a
+    jp .done
+.nameCursor
+    ld a, [W_LCDC_PokeTileX]
+    ld [W_Auction_NameX], a
+    ld a, [W_LCDC_PokeTileY]
+    ld [W_Auction_NameY], a
+    jp .done
+.auctionLabels
+    call WindowManager_ADVICE_AuctionLabels
+    jp .done
+.marquee
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, $50
+    ld [W_Shop_Target], a
+    ld a, 13
+    ld [W_Shop_Width], a
+    xor a
+    ld [W_Shop_Bank], a
+    jp WindowManager_ADVICE_ShopField.queuedMap
+.newline
+    call WindowManager_ADVICE_AutoNewline
     jp .done
 .hideBuy
     call WindowManager_ADVICE_ShopHideBuy
@@ -3824,6 +3902,7 @@ WindowManager_ADVICE_ShopBatch::
     jr .done
 .reset
     xor a
+    ld [W_Auction_LogSlot], a
     ld [W_Shop_Batch], a
     ld [W_Shop_QueueEnd], a
     ld a, $D4
@@ -3897,7 +3976,7 @@ WindowManager_ADVICE_ShopHideBuy::
     cp 144
     jr c, .waitVBlank
     ld hl, $9826
-    ld b, 2
+    ld b, 4
 .row
     xor a
     ldh [REG_VBK], a
@@ -3918,7 +3997,7 @@ WindowManager_ADVICE_ShopHideBuy::
     dec c
     jr nz, .attributes
     ld a, l
-    add 83
+    add 19
     ld l, a
     jr nc, .nextRow
     inc h
@@ -3936,6 +4015,7 @@ WindowManager_ADVICE_ShopHideBuy::
     ldh [REG_VBK], a
     ld a, 9
     call WindowManager_ADVICE_OpVWFPAGE.dma
+.ready
     ei
     ret
 
@@ -4018,6 +4098,45 @@ WindowManager_ADVICE_ShopSnapshot::
     ei
     ret
 
+WindowManager_ADVICE_AuctionLabels::
+    ld bc, $FDF
+    ld de, $3C10
+    ld hl, $D000
+    ld a, 8
+    call PatchSupport_ReadTileStrip
+    ld bc, $FDF
+    ld de, $3610
+    ld hl, $D080
+    ld a, 6
+    call PatchSupport_ReadTileStrip
+    ld bc, $FDF
+    ld de, $3810
+    ld hl, $D0E0
+    ld a, 5
+    call PatchSupport_ReadTileStrip
+    ld bc, $FDF
+    ld de, $3A10
+    ld hl, $D130
+    ld a, 8
+    call PatchSupport_ReadTileStrip
+    ld a, 1
+    ldh [REG_VBK], a
+    ld hl, $9520
+    ld de, $D000
+    di
+.waitVisible
+    ldh a, [REG_LY]
+    cp 144
+    jr nc, .waitVisible
+.waitVBlank
+    ldh a, [REG_LY]
+    cp 144
+    jr c, .waitVBlank
+    ld a, 26
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+    ei
+    ret
+
 WindowManager_ADVICE_END::
 
 SECTION "WindowManager Cached Bug Names", WRAMX[$D000], BANK[4]
@@ -4056,3 +4175,6 @@ W_Shop_Width: ds 1
 W_Shop_Bank: ds 1
 W_Shop_Batch: ds 1
 W_Shop_QueueEnd: ds 2
+W_Auction_LogSlot: ds 1
+W_Auction_NameX: ds 1
+W_Auction_NameY: ds 1
