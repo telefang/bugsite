@@ -44,6 +44,36 @@ for label, tiles in [('1DE1', 15), ('1E01', 5), ('277C', 2), ('278F', 4),
     fields.append(('Browser'+label, tiles))
 strings['STR_F3_BrowserBlank'] = ''
 fields.append(('BrowserBlank', 1))
+with open('script/bugvm_strings_npc.csv') as stream:
+    trading = {row['Label']: row['English'] for row in csv.DictReader(stream)}
+for label in ['88A', '8B0', '8D8', '902']:
+    lines = []
+    for paragraph in trading['STR_89_'+label].split('\\'):
+        line = ''
+        for word in paragraph.split():
+            candidate = (line+' '+word).strip()
+            if line and sum(metrics[c] for c in encode(candidate)) > 96:
+                lines.append(line)
+                line = word
+            else:
+                line = candidate
+        lines.append(line)
+    if len(lines) > 2:
+        raise ValueError('Trading help exceeds two rows: '+label)
+    for row in range(2):
+        key = 'Trading'+label+'_'+str(row)
+        strings['STR_F3_'+key] = lines[row] if row < len(lines) else ''
+        fields.append((key, 18))
+for index, suffix in enumerate(['B7', 'DA']):
+    text = strings['STR_12A_'+suffix]
+    for section, label in [('C5', ['1C5', '1E8'][index]),
+                           ('C6', ['1C5', '1E8'][index]),
+                           ('C7', ['1C5', '1E8'][index])]:
+        if strings['STR_'+section+'_'+label] != text:
+            raise ValueError('Link status strings must match: '+section)
+    key = 'LinkProgress'+str(index)
+    strings['STR_F3_'+key] = text
+    fields.append((key, 18))
 while len(fields) < 96:
     label = 'AuctionPadding'+str(len(fields))
     strings['STR_F3_'+label] = ''
@@ -78,6 +108,11 @@ for label, tiles in fields:
                     record[offset+plane] = (record[offset+plane] & ~mask) | (mask if bit else 0)
         x += metrics[code]
     records.extend(record)
+link_a = records[94*512+16:94*512+304]
+link_b = records[95*512+16:95*512+304]
+for tile in range(18):
+    if tile not in [1, 2, 3, 14, 15, 16] and link_a[tile*16:tile*16+16] != link_b[tile*16:tile*16+16]:
+        raise ValueError('Link animation changed outside its reserved tile positions')
 output = build/'component/shopping/text.bin'
 output.parent.mkdir(parents=True, exist_ok=True)
 output.write_bytes(records)

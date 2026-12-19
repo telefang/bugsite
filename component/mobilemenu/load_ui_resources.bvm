@@ -2094,7 +2094,7 @@ MobileMenu_LoadUIResources:
     POPALL
     JMP .sub_f1_fd5
 .formation_static_next_14
-    INDIR W_MobileMenu_ActiveScreen
+    INDIR W_MainScript_WindowYPos
     IMMED $F
     CMP_NEQ
     JMPT .formation_static_next_15
@@ -2108,7 +2108,7 @@ MobileMenu_LoadUIResources:
     POPALL
     JMP .sub_f1_fd5
 .formation_static_next_15
-    INDIR W_MobileMenu_ActiveScreen
+    INDIR W_MainScript_WindowYPos
     IMMED $10
     CMP_NEQ
     JMPT .formation_static_next_16

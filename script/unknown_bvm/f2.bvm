@@ -229,6 +229,16 @@
     OR
     STR
     POPALL
+    INDIR $462
+    IMMED $100
+    AND
+    IMMED $0
+    CMP_EQ
+    JMPT .trade_snapshot_ready
+    ARFREE
+    NPREF TMAPSAV
+    POPALL
+.trade_snapshot_ready
     INDIR W_MobileMenu_ActiveScreen
     IMMED $1B
     CMP_EQ
@@ -269,6 +279,16 @@
     NPREF WINCLR
     POPALL
 .list_window_ready
+    INDIR $462
+    IMMED $100
+    AND
+    IMMED $0
+    CMP_EQ
+    JMPT .trade_list_clear_ready
+    ARFREE
+    NPREF WINCLR
+    POPALL
+.trade_list_clear_ready
     INDIR W_MainScript_WindowYPos
     IMMED $1
     STR
@@ -1379,6 +1399,26 @@
     INDIR $451
     CMP_GEQ
     JMPT .sub_f2_8d3 ;$8d3
+    INDIR $462
+    IMMED $100
+    AND
+    IMMED $0
+    CMP_EQ
+    JMPT .trade_row_font_ready
+    ARFREE
+    INDIR $176
+    IMMED $B
+    MUL
+    IMMED $507
+    ADD
+    INDIR $176
+    IMMED $B
+    MUL
+    IMMED $511
+    ADD
+    VWFENABLE
+    POPALL
+.trade_row_font_ready
     INDIR $448
     IMMED $0
     CMP_NEQ
@@ -1459,6 +1499,15 @@
     NPREF POPALL
 
 .sub_f2_8a6
+    INDIR $462
+    IMMED $100
+    AND
+    IMMED $0
+    CMP_EQ
+    JMPT .trade_row_finished
+    VWFDISABLE
+    POPALL
+.trade_row_finished
     INDIR $176
     INDIR $176
     IMMED $1
@@ -1480,6 +1529,21 @@
     JMP .sub_f2_7f2 ;$7f2
 
 .sub_f2_8d3
+    INDIR $462
+    IMMED $100
+    AND
+    IMMED $0
+    CMP_EQ
+    JMPT .non_trade_page
+    VWFDISABLE
+    POPALL
+    ARFREE
+    IMMED $9
+    IMMED $F000
+    VWFCACHE
+    POPALL
+    RET
+.non_trade_page
     INDIR W_MobileMenu_ActiveScreen
     IMMED $39
     CMP_NEQ
@@ -1529,6 +1593,15 @@
     AND
     NPREF PRKEY
     POPALL
+    INDIR $462
+    IMMED $100
+    AND
+    IMMED $0
+    CMP_EQ
+    JMPT .trade_quantity_ready
+    VWFDISABLE
+    POPALL
+.trade_quantity_ready
     INDIR W_MainScript_WindowXPos
     IMMED $530
     INDIR W_MainScript_WindowXPos

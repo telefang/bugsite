@@ -845,6 +845,15 @@ WindowManager_ADVICE_OpVWFENABLE::
     jr .ready
 .notChoices
     ld a, b
+    cp 5
+    jr nz, .ordinaryStage
+    xor a
+    ld [W_WindowManager_VWFRingStart + 1], a
+    ld [W_WindowManager_VWFRingWriteHead + 1], a
+    ld [W_WindowManager_VWFRingEnd + 1], a
+    jr .staged
+.ordinaryStage
+    ld a, b
     cp 3
     ld a, M_WindowManager_CompositionStateInitialized
     jr nz, .ready
@@ -1949,6 +1958,10 @@ WindowManager_ADVICE_OpVWFBUG::
 
 WindowManager_ADVICE_OpVWFPAGE::
     ld a, [W_MobileMenu_ActiveScreen]
+    sub $26
+    cp 2
+    jp c, WindowManager_ADVICE_BugTextCommit
+    ld a, [W_MobileMenu_ActiveScreen]
     sub $0E
     cp 3
     jp c, WindowManager_ADVICE_BugTextCommit
@@ -3016,9 +3029,13 @@ WindowManager_ADVICE_BugTextCommit::
     jr c, .waitVBlank
     ld a, [W_MobileMenu_ActiveScreen]
     ld b, 50
+    cp $26
+    jr z, .nameCount
     cp $10
     jr z, .nameCount
     ld b, 30
+    cp $27
+    jr z, .nameCount
     cp $0E
     jr z, .nameCount
     cp $0F
@@ -3122,10 +3139,17 @@ WindowManager_ADVICE_StageTile::
         ld c, a
         push bc
     ENDR
+    ld a, [W_WindowManager_VWFRingWriteHead + 1]
+    and a
+    ld a, $3C
+    jr nz, .stageOffset
+    ld a, $48
+.stageOffset
+    push af
     ld a, 4
     ldh [REG_SVBK], a
-    ld a, d
-    add $3C
+    pop af
+    add d
     ld d, a
     REPT 8
         pop bc
@@ -3769,6 +3793,33 @@ WindowManager_ADVICE_ShopBatch::
     ld a, 5
     ldh [REG_SVBK], a
     ld a, e
+    cp 23
+    jr nz, .linkRestoreReady
+    call WindowManager_ADVICE_LinkRestore
+    jp .done
+.linkRestoreReady
+    cp 20
+    jr c, .linkCommandReady
+    cp 23
+    jr nc, .linkCommandReady
+    call WindowManager_ADVICE_LinkStatus
+    jp .done
+.linkCommandReady
+    cp 12
+    jr c, .tradeCommandReady
+    cp 20
+    jr nc, .tradeCommandReady
+    call WindowManager_ADVICE_TradeDescription
+    jp .done
+.tradeCommandReady
+    cp 8
+    jp z, .tradeMessage
+    cp 9
+    jp z, .tradeList
+    cp 10
+    jp z, .tradeChoices
+    cp 11
+    jp z, .tradeMenu
     cp 7
     jp z, .nameCursor
     cp 6
@@ -3795,6 +3846,12 @@ WindowManager_ADVICE_ShopBatch::
     ld [W_Shop_QueueEnd], a
     ld a, $D4
     ld [W_Shop_QueueEnd + 1], a
+    jp .done
+.tradeMessage
+.tradeList
+.tradeChoices
+.tradeMenu
+    call WindowManager_ADVICE_TradeCommit
     jp .done
 .nameCursor
     ld a, [W_LCDC_PokeTileX]
@@ -4137,6 +4194,378 @@ WindowManager_ADVICE_AuctionLabels::
     ei
     ret
 
+WindowManager_ADVICE_TradeDescription::
+    sub 12
+    push af
+    and 3
+    add a, a
+    add a, a
+    add $AC
+    ld d, a
+    ld e, $10
+    push de
+    ld bc, $FDF
+    ld hl, $DC00
+    ld a, 18
+    call PatchSupport_ReadTileStrip
+    pop de
+    inc d
+    inc d
+    ld bc, $FDF
+    ld hl, $DD20
+    ld a, 18
+    call PatchSupport_ReadTileStrip
+    pop af
+    bit 2, a
+    ret nz
+    ld a, $40
+    ld d, a
+    ld b, 2
+.row
+    ld e, 18
+.tile
+    ld a, d
+    ldh [H_LCDC_SetTileVal], a
+    push bc
+    call LCDC_PokeTilemap
+    pop bc
+    ld hl, W_LCDC_PokeTileX
+    inc [hl]
+    inc d
+    dec e
+    jr nz, .tile
+    ld a, [W_WindowManager_ContentsXMin]
+    ld [W_LCDC_PokeTileX], a
+    ld hl, W_LCDC_PokeTileY
+    inc [hl]
+    inc [hl]
+    dec b
+    jr nz, .row
+    ret
+
+WindowManager_ADVICE_TradeCommit::
+    push af
+    ld a, 4
+    ldh [REG_SVBK], a
+    xor a
+    ldh [REG_VBK], a
+    di
+    ldh a, [REG_LCDC]
+    bit 7, a
+    jr z, .copy
+.waitVisible
+    ldh a, [REG_LY]
+    cp 144
+    jr nc, .waitVisible
+.waitVBlank
+    ldh a, [REG_LY]
+    cp 144
+    jr c, .waitVBlank
+.copy
+    pop af
+    cp 8
+    jr z, .message
+    cp 9
+    jr z, .list
+    push af
+    ld de, $D070
+    ld hl, $8870
+    ld a, 24
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+    pop af
+    cp 10
+    jr z, .ready
+.message
+    ld de, $DC00
+    ld hl, $9400
+    ld a, 35
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+    jr .ready
+.list
+    ld de, $D070
+    ld hl, $8870
+    ld a, 109
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+.ready
+    ldh a, [REG_LCDC]
+    and $F7
+    ldh [REG_LCDC], a
+    ei
+    ret
+
+WindowManager_ADVICE_LinkStatus::
+    cp 20
+    jp z, .initialize
+    ld b, a
+    ldh a, [REG_LCDC]
+    bit 7, a
+    ret z
+    ld a, b
+    sub 21
+    and 1
+    ld b, a
+    ld a, [W_Link_Phase]
+    cp b
+    jr z, .retryReady
+    ld a, b
+    ld [W_Link_Phase], a
+    ld d, $41
+    and a
+    jr z, .phaseReady
+    ld d, $53
+.phaseReady
+    ld a, [W_Link_Battle]
+    and a
+    jr z, .animationTarget
+    ld a, d
+    add $66
+    ld d, a
+.animationTarget
+    ld a, [W_WindowManager_ContentsTmapAddr]
+    ld l, a
+    and $E0
+    ld e, a
+    ld a, l
+    add 14
+    and $1F
+    or e
+    ld c, a
+    ld a, l
+    inc a
+    and $1F
+    or e
+    ld l, a
+    ld a, [W_WindowManager_ContentsTmapAddr + 1]
+    ld h, a
+    ld b, a
+    xor a
+    ldh [REG_VBK], a
+    di
+.waitDrawing
+    ldh a, [REG_STAT]
+    and 2
+    jr z, .waitDrawing
+.waitHBlank
+    ldh a, [REG_STAT]
+    and 2
+    jr nz, .waitHBlank
+    ld a, d
+    ld [hl], a
+    inc d
+    ld a, l
+    inc a
+    and $1F
+    or e
+    ld l, a
+    ld a, d
+    ld [hl], a
+    inc d
+    ld a, l
+    inc a
+    and $1F
+    or e
+    ld l, a
+    ld a, d
+    ld [hl], a
+    ld h, b
+    ld l, c
+    ld a, d
+    add 11
+    ld d, a
+    ld [hl], a
+    inc d
+    ld a, l
+    inc a
+    and $1F
+    or e
+    ld l, a
+    ld a, d
+    ld [hl], a
+    inc d
+    ld a, l
+    inc a
+    and $1F
+    or e
+    ld l, a
+    ld a, d
+    ld [hl], a
+.updated
+    ei
+.retryReady
+    ld a, [$0140]
+    and 1
+    rrca
+    rrca
+    rrca
+    ld b, a
+    ldh a, [$FF04]
+    and $0F
+    add b
+    inc a
+    ld b, a
+.retryDelay
+    ld c, 32
+.retryCycle
+    dec c
+    jr nz, .retryCycle
+    dec b
+    jr nz, .retryDelay
+    ret
+.initialize
+    ld a, 2
+    ldh [REG_SVBK], a
+    ld b, 0
+    ld a, [W_WindowManager_CompositionFont]
+    cp $FE
+    jr nz, .themeReady
+    ld a, [W_WindowManager_CompositionFont + 1]
+    cp $0F
+    jr nz, .themeReady
+    inc b
+.themeReady
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, b
+    ld [W_Link_Battle], a
+    ld bc, $FDF
+    ld de, $BC10
+    ld hl, $DC00
+    ld a, 18
+    call PatchSupport_ReadTileStrip
+    ld bc, $FDF
+    ld de, $BE10
+    ld hl, $DD20
+    ld a, 18
+    call PatchSupport_ReadTileStrip
+    ld a, 5
+    ldh [REG_SVBK], a
+    ld a, [W_Link_Battle]
+    ld b, a
+    push af
+    ld a, 4
+    ldh [REG_SVBK], a
+    ld a, b
+    and a
+    jr z, .colorReady
+    ld hl, $DC00
+    ld bc, 288
+.recolor
+    inc hl
+    ld a, [hl]
+    cpl
+    dec hl
+    ld [hli], a
+    ld a, $FF
+    ld [hli], a
+    dec bc
+    ld a, b
+    or c
+    jr nz, .recolor
+.colorReady
+    di
+    ldh a, [REG_LCDC]
+    bit 7, a
+    jr z, .copy
+.waitVisible
+    ldh a, [REG_LY]
+    cp 144
+    jr nc, .waitVisible
+.waitVBlank
+    ldh a, [REG_LY]
+    cp 144
+    jr c, .waitVBlank
+.copy
+    ld a, 4
+    ldh [REG_SVBK], a
+    xor a
+    ldh [REG_VBK], a
+    pop af
+    and a
+    ld hl, $9400
+    jr z, .fontTarget
+    ld hl, $8A60
+.fontTarget
+    ld de, $DC00
+    ld a, 35
+    call WindowManager_ADVICE_OpVWFPAGE.dma
+    ld a, 5
+    ldh [REG_SVBK], a
+    xor a
+    ld [W_Link_Phase], a
+.map
+    ld a, [W_Link_Battle]
+    and a
+    ld d, $40
+    jr z, .targetReady
+    ld d, $A6
+.targetReady
+    xor a
+    ldh [REG_VBK], a
+    ld a, [W_WindowManager_ContentsTmapAddr]
+    ld l, a
+    and $E0
+    ld c, a
+    ld a, [W_WindowManager_ContentsTmapAddr + 1]
+    ld h, a
+    push hl
+    ld b, 18
+.tiles
+    ld a, d
+    ld [hl], a
+    inc d
+    inc l
+    ld a, l
+    and $1F
+    or c
+    ld l, a
+    dec b
+    jr nz, .tiles
+    pop hl
+    ld a, 1
+    ldh [REG_VBK], a
+    ld a, [W_LCDC_SetAttrVal]
+    and $F7
+    ld d, a
+    ld b, 18
+.attributes
+    ld a, d
+    ld [hl], a
+    inc l
+    ld a, l
+    and $1F
+    or c
+    ld l, a
+    dec b
+    jr nz, .attributes
+.ready
+    ldh a, [REG_LCDC]
+    and $F7
+    ldh [REG_LCDC], a
+    ei
+    ret
+
+WindowManager_ADVICE_LinkRestore::
+    ld a, 2
+    ldh [REG_SVBK], a
+    ld a, [W_WindowManager_CompositionFont]
+    cp $FE
+    jr nz, .dialogue
+    ld a, [W_WindowManager_CompositionFont + 1]
+    cp $0F
+    jp z, WindowManager_ADVICE_OpVWFDISABLE
+.dialogue
+    xor a
+    ld [W_WindowManager_VWFRingStart + 1], a
+    ld [W_WindowManager_VWFRingEnd + 1], a
+    ld [W_WindowManager_VWFRingWriteHead + 1], a
+    ld a, 6
+    ld [W_WindowManager_VWFRingStart], a
+    ld [W_WindowManager_VWFRingWriteHead], a
+    ld a, $7D
+    ld [W_WindowManager_VWFRingEnd], a
+    ld a, M_WindowManager_CompositionStateInitialized
+    jp WindowManager_ADVICE_OpVWFENABLE.ready
+
 WindowManager_ADVICE_END::
 
 SECTION "WindowManager Cached Bug Names", WRAMX[$D000], BANK[4]
@@ -4178,3 +4607,5 @@ W_Shop_QueueEnd: ds 2
 W_Auction_LogSlot: ds 1
 W_Auction_NameX: ds 1
 W_Auction_NameY: ds 1
+W_Link_Phase: ds 1
+W_Link_Battle: ds 1

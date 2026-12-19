@@ -4817,6 +4817,9 @@ AccessPoint_GuardianBrowserScreenLogic:
     CMP_NEQ
     JMPT .browser_description_commit_all
     ARFREE
+    JAL AccessPoint_BrowserWhiteCorner
+    POPALL
+    ARFREE
     NPREF UO $85
     POPALL
     JMP .browser_description_committed
@@ -4966,6 +4969,10 @@ AccessPoint_GuardianBrowserScreenLogic:
 .sub_f0_1f7b
     ARFREE
     JAL AccessPoint_BrowserMessageBegin
+    POPALL
+    ARFREE
+    DB STR_F0_PasswordGotPrefix
+    PRINT
     POPALL
     ARFREE
     INDIR $4F0
@@ -5119,6 +5126,10 @@ AccessPoint_GuardianBrowserScreenLogic:
     JAL AccessPoint_BrowserMessageBegin
     POPALL
     ARFREE
+    DB STR_F0_PasswordGotPrefix
+    PRINT
+    POPALL
+    ARFREE
     INDIR $4F0
     NPREF PRMON
     POPALL
@@ -5270,6 +5281,10 @@ AccessPoint_GuardianBrowserScreenLogic:
     JAL AccessPoint_BrowserMessageBegin
     POPALL
     ARFREE
+    DB STR_F0_PasswordGotPrefix
+    PRINT
+    POPALL
+    ARFREE
     INDIR $4F0
     NPREF PRMON
     POPALL
@@ -5419,6 +5434,10 @@ AccessPoint_GuardianBrowserScreenLogic:
 .sub_f0_22f6
     ARFREE
     JAL AccessPoint_BrowserMessageBegin
+    POPALL
+    ARFREE
+    DB STR_F0_PasswordGotPrefix
+    PRINT
     POPALL
     ARFREE
     INDIR $4F0
@@ -5586,6 +5605,10 @@ AccessPoint_GuardianBrowserScreenLogic:
     JAL AccessPoint_BrowserMessageBegin
     POPALL
     ARFREE
+    DB STR_F0_PasswordGotPrefix
+    PRINT
+    POPALL
+    ARFREE
     INDIR $4F0
     NPREF PRMON
     POPALL
@@ -5679,6 +5702,10 @@ AccessPoint_GuardianBrowserScreenLogic:
 .sub_f0_24fb
     ARFREE
     JAL AccessPoint_BrowserMessageBegin
+    POPALL
+    ARFREE
+    DB STR_F0_PasswordGotPrefix
+    PRINT
     POPALL
     ARFREE
     INDIR $4F0
@@ -5776,6 +5803,10 @@ AccessPoint_GuardianBrowserScreenLogic:
     JAL AccessPoint_BrowserMessageBegin
     POPALL
     ARFREE
+    DB STR_F0_PasswordGotPrefix
+    PRINT
+    POPALL
+    ARFREE
     INDIR $4F0
     NPREF PRMON
     POPALL
@@ -5869,6 +5900,10 @@ AccessPoint_GuardianBrowserScreenLogic:
 .sub_f0_266b
     ARFREE
     JAL AccessPoint_BrowserMessageBegin
+    POPALL
+    ARFREE
+    DB STR_F0_PasswordGotPrefix
+    PRINT
     POPALL
     ARFREE
     INDIR $4F0
@@ -6027,11 +6062,11 @@ AccessPoint_GuardianBrowserScreenLogic:
     POPALL
     ARFREE
     IMMED $12
-    IMMED $10
+    IMMED $12
     SCRCURS
     POPALL
-    IMMED $55
-    IMMED $2A0
+    IMMED $1
+    IMMED $801
     VWFCACHE
     POPALL
     ARFREE
@@ -6119,10 +6154,6 @@ AccessPoint_GuardianBrowserScreenLogic:
     JAL .sub_f0_2753
     NPREF POPALL
     ARFREE
-    IMMED $0
-    NPREF UO $F9
-    POPALL
-    ARFREE
     JAL AccessPoint_BrowserMessageBegin
     POPALL
     ARFREE
@@ -6140,6 +6171,10 @@ AccessPoint_GuardianBrowserScreenLogic:
     POPALL
     ARFREE
     JAL AccessPoint_BrowserMessageEnd
+    POPALL
+    ARFREE
+    IMMED $0
+    NPREF UO $F9
     POPALL
     ARFREE
     IMMED $8
@@ -6522,6 +6557,9 @@ AccessPoint_GuardianBrowserScreenLogic:
     NPREF WINCHOICE
     POPALL
     VWFDISABLE
+    POPALL
+    ARFREE
+    JAL AccessPoint_BrowserWhiteCorner
     POPALL
     ARFREE
     NPREF UO $85
@@ -10999,12 +11037,20 @@ sub_f0_4fcf:
     NPREF WINFRAME
     POPALL
     ARFREE
+    IMMED $10
+    IMMED $21
+    VWFENABLE
     DB STR_F0_5044
     NPREF PRINT
+    POPALL
+    VWFDISABLE
     POPALL
     ARFREE
     NPREF FARCALL $DB
     POPALL
+    POPALL
+    ARFREE
+    VWFPAGE
     POPALL
     ARFREE
     IMMED $0
@@ -11355,12 +11401,23 @@ sub_f0_52c8:
     NPREF WINCOORD
     POPALL
     ARFREE
+    NPREF WINCLR
+    POPALL
+    ARFREE
+    IMMED $30
+    IMMED $41
+    VWFENABLE
     DB STR_F0_5339
     NPREF PRINT
+    POPALL
+    VWFDISABLE
     POPALL
     ARFREE
     NPREF FARCALL $DA
     POPALL
+    POPALL
+    ARFREE
+    VWFPAGE
     POPALL
     ARFREE
     IMMED $0
@@ -11622,8 +11679,23 @@ AccessPoint_BrowserBegin:
     RET
 AccessPoint_BrowserCommit:
     ARFREE
+    JAL AccessPoint_BrowserWhiteCorner
+    POPALL
+    ARFREE
     IMMED $1
     IMMED $F000
     VWFCACHE
+    POPALL
+    RET
+
+AccessPoint_BrowserWhiteCorner:
+    ARFREE
+    IMMED $12
+    IMMED $12
+    IMMED $12
+    IMMED $10
+    IMMED $1
+    IMMED $1
+    TMAPCOPY
     POPALL
     RET
