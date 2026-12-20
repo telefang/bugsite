@@ -106,6 +106,10 @@
     SUB
     IMMED $2
     CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $27
+    CMP_EQ
+    ANDL
     JMPT .formation_name_0
     JMP .name_font_ready_0
 .formation_name_0
@@ -123,6 +127,10 @@
     SUB
     IMMED $2
     CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $27
+    CMP_EQ
+    ANDL
     JMPT .formation_name_done_0
     JMP .name_printed_0
 .formation_name_done_0
@@ -288,6 +296,10 @@
     SUB
     IMMED $2
     CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $27
+    CMP_EQ
+    ANDL
     JMPT .formation_name_1
     JMP .name_font_ready_1
 .formation_name_1
@@ -305,6 +317,10 @@
     SUB
     IMMED $2
     CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $27
+    CMP_EQ
+    ANDL
     JMPT .formation_name_done_1
     JMP .name_printed_1
 .formation_name_done_1
@@ -470,6 +486,10 @@
     SUB
     IMMED $2
     CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $27
+    CMP_EQ
+    ANDL
     JMPT .formation_name_2
     JMP .name_font_ready_2
 .formation_name_2
@@ -487,6 +507,10 @@
     SUB
     IMMED $2
     CMP_LT
+    INDIR W_MobileMenu_ActiveScreen
+    IMMED $27
+    CMP_EQ
+    ANDL
     JMPT .formation_name_done_2
     JMP .name_printed_2
 .formation_name_done_2

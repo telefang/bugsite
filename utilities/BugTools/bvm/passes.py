@@ -151,6 +151,10 @@ def autobalance_strings(parselist, known_equates, string_enc, string_wid):
         if type(instr) is not Instruction:
             continue
         
+        if instr.opcode == "VWFCENTER":
+            next_ab_group = []
+            continue
+
         if instr.opcode == "DB" and len(instr.operands) > 0:
             ab_group_viable = len(next_ab_group) > 0
             

@@ -5,6 +5,11 @@
     ARFREE
     NPREF WINCLR
     POPALL
+    ARFREE
+    IMMED $14
+    IMMED $F000
+    VWFCACHE
+    POPALL
     INDIR $173
     IMMED $0
     STR
@@ -97,6 +102,11 @@
     JMP .sub_c5_29 ;$29
 
 .sub_c5_ce
+    ARFREE
+    IMMED $17
+    IMMED $F000
+    VWFCACHE
+    POPALL
     INDIR $17D
     INDIR $17D
     IMMED $1
@@ -167,6 +177,11 @@
 
 .sub_c5_141
     ARFREE
+    IMMED $17
+    IMMED $F000
+    VWFCACHE
+    POPALL
+    ARFREE
     NPREF WINCLR
     POPALL
     ARFREE
@@ -202,45 +217,15 @@
     RET
 
 .sub_c5_199
-    INDIR W_WindowManager_ContentsAttributes
-    IMMED $2
-    IMMED $4
-    OR
-    IMMED $10
-    OR
-    STR
-    POPALL
+    ARFREE
     INDIR $173
     IMMED $1
     AND
-    IMMED $0
-    CMP_NEQ
-    JMPT .sub_c5_1dc ;$1dc
-    ARFREE
-    IMMED $0
-    ENOP $2D
-    IMMED $0
-    NPREF WINCURS
+    IMMED $15
+    ADD
+    IMMED $F000
+    VWFCACHE
     POPALL
-    ARFREE
-    DB STR_C5_1C5
-    NPREF PRINT
-    POPALL
-    JMP .sub_c5_1fc ;$1fc
-
-.sub_c5_1dc
-    ARFREE
-    IMMED $0
-    ENOP $2D
-    IMMED $0
-    NPREF WINCURS
-    POPALL
-    ARFREE
-    DB STR_C5_1E8
-    NPREF PRINT
-    POPALL
-
-.sub_c5_1fc
     INDIR W_WindowManager_ContentsAttributes
     IMMED $0
     STR

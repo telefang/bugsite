@@ -13,6 +13,9 @@
     RET
 
 .sub_6a_15
+    ARFREE
+    NPREF TMAPSAV
+    POPALL
     JAL .sub_6a_ad ;$ad
     NPREF POPALL
     INDIR $44C
@@ -25,6 +28,15 @@
     ADD
     STR
     POPALL
+    INDIR $44D
+    IMMED $F
+    CMP_LEQ
+    JMPT .destination_height_ready
+    INDIR $44D
+    IMMED $F
+    STR
+    POPALL
+.destination_height_ready
     INDIR $44E
     IMMED $2
     STR
@@ -250,6 +262,14 @@
     OR
     STR
     POPALL
+    INDIR $17F
+    IMMED $2
+    CMP_EQ
+    JMPT .destination_map_ready
+    ARFREE
+    NPREF TMAPSAV
+    POPALL
+.destination_map_ready
     ARFREE
     NPREF WINCLR
     POPALL
@@ -299,6 +319,34 @@
     NPREF SPRINPUT
     STR
     POPALL
+    INDIR $17B
+    IMMED $40
+    CMP_EQ
+    INDIR $15D
+    IMMED $0
+    CMP_EQ
+    OR
+    INDIR $7A
+    IMMED $0
+    CMP_GT
+    OR
+    JMPT .destination_scroll_up
+    INDIR $17B
+    IMMED $80
+    CMP_EQ
+    INDIR $15D
+    IMMED $1
+    ADD
+    INDIR $451
+    CMP_EQ
+    OR
+    INDIR $7A
+    INDIR $451
+    ADD
+    INDIR $450
+    CMP_LT
+    OR
+    JMPT .destination_scroll_down
     INDIR $17B
     IMMED $10
     CMP_NEQ
@@ -377,6 +425,28 @@
     POPALL
     POPALL
 
+    JMP .sub_6a_315
+
+.destination_scroll_up
+    INDIR $7A
+    INDIR $7A
+    IMMED $1
+    SUB
+    STR
+    POPALL
+    JMP .destination_scrolled
+.destination_scroll_down
+    INDIR $7A
+    INDIR $7A
+    IMMED $1
+    ADD
+    STR
+    POPALL
+.destination_scrolled
+    INDIR $17F
+    IMMED $1
+    STR
+    POPALL
 .sub_6a_315
     JMP .sub_6a_1e3 ;$1e3
 
@@ -510,6 +580,9 @@
     CMP_NEQ
     JMPT .sub_6a_42c ;$42c
     ARFREE
+    IMMED $124
+    IMMED $129
+    VWFENABLE
     DB STR_6A_41E
     NPREF PRINT
     POPALL
@@ -521,6 +594,9 @@
     CMP_NEQ
     JMPT .sub_6a_449 ;$449
     ARFREE
+    IMMED $12A
+    IMMED $134
+    VWFENABLE
     DB STR_6A_438
     NPREF PRINT
     POPALL
@@ -532,6 +608,9 @@
     CMP_NEQ
     JMPT .sub_6a_465 ;$465
     ARFREE
+    IMMED $135
+    IMMED $13F
+    VWFENABLE
     DB STR_6A_455
     NPREF PRINT
     POPALL
@@ -543,6 +622,9 @@
     CMP_NEQ
     JMPT .sub_6a_47f ;$47f
     ARFREE
+    IMMED $140
+    IMMED $145
+    VWFENABLE
     DB STR_6A_471
     NPREF PRINT
     POPALL
@@ -554,6 +636,9 @@
     CMP_NEQ
     JMPT .sub_6a_49d ;$49d
     ARFREE
+    IMMED $C0
+    IMMED $CA
+    VWFENABLE
     DB STR_6A_48B
     NPREF PRINT
     POPALL
@@ -565,6 +650,9 @@
     CMP_NEQ
     JMPT .sub_6a_4ba ;$4ba
     ARFREE
+    IMMED $CB
+    IMMED $D5
+    VWFENABLE
     DB STR_6A_4A9
     NPREF PRINT
     POPALL
@@ -576,6 +664,9 @@
     CMP_NEQ
     JMPT .sub_6a_4d6 ;$4d6
     ARFREE
+    IMMED $D6
+    IMMED $E0
+    VWFENABLE
     DB STR_6A_4C6
     NPREF PRINT
     POPALL
@@ -587,6 +678,9 @@
     CMP_NEQ
     JMPT .sub_6a_4f0 ;$4f0
     ARFREE
+    IMMED $E1
+    IMMED $E6
+    VWFENABLE
     DB STR_6A_4E2
     NPREF PRINT
     POPALL
@@ -598,6 +692,9 @@
     CMP_NEQ
     JMPT .sub_6a_50d ;$50d
     ARFREE
+    IMMED $E7
+    IMMED $F1
+    VWFENABLE
     DB STR_6A_4FC
     NPREF PRINT
     POPALL
@@ -609,6 +706,9 @@
     CMP_NEQ
     JMPT .sub_6a_529 ;$529
     ARFREE
+    IMMED $F2
+    IMMED $FC
+    VWFENABLE
     DB STR_6A_519
     NPREF PRINT
     POPALL
@@ -620,6 +720,9 @@
     CMP_NEQ
     JMPT .sub_6a_546 ;$546
     ARFREE
+    IMMED $1C0
+    IMMED $1C7
+    VWFENABLE
     DB STR_6A_535
     NPREF PRINT
     POPALL
@@ -631,6 +734,9 @@
     CMP_NEQ
     JMPT .sub_6a_566 ;$566
     ARFREE
+    IMMED $1C8
+    IMMED $1D4
+    VWFENABLE
     DB STR_6A_552
     NPREF PRINT
     POPALL
@@ -642,6 +748,9 @@
     CMP_NEQ
     JMPT .sub_6a_587 ;$587
     ARFREE
+    IMMED $1D5
+    IMMED $1E1
+    VWFENABLE
     DB STR_6A_572
     NPREF PRINT
     POPALL
@@ -653,6 +762,9 @@
     CMP_NEQ
     JMPT .sub_6a_5a4 ;$5a4
     ARFREE
+    IMMED $1E2
+    IMMED $1EA
+    VWFENABLE
     DB STR_6A_593
     NPREF PRINT
     POPALL
@@ -664,10 +776,16 @@
     CMP_NEQ
     JMPT .sub_6a_5be ;$5be
     ARFREE
+    IMMED $1EB
+    IMMED $1F2
+    VWFENABLE
     DB STR_6A_5B0
     NPREF PRINT
     POPALL
 
 .sub_6a_5be
+    ARFREE
+    VWFDISABLE
+    POPALL
     RET
     FGAME

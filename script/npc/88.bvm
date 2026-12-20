@@ -229,6 +229,19 @@
     IMMED $0
     CMP_LEQ
     JMPT .sub_88_2e2 ;$2e2
+    INDIR $72
+    INDIR W_WindowManager_ContentsAttributes
+    STR
+    POPALL
+    INDIR W_WindowManager_ContentsAttributes
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $4
+    OR
+    STR
+    POPALL
+    ARFREE
+    NPREF TMAPSAV
+    POPALL
     ARFREE
     IMMED $0
     ENOP $2D
@@ -267,6 +280,13 @@
     ENOP $2D
     DB STR_88_2AD
     NPREF WINCHOICE
+    POPALL
+    ARFREE
+    NPREF UO $85
+    POPALL
+    INDIR W_WindowManager_ContentsAttributes
+    INDIR $72
+    STR
     POPALL
     ARFREE
     IMMED $0
@@ -1921,6 +1941,19 @@
     IMMED $0
     CMP_LEQ
     JMPT .sub_88_15ca ;$15ca
+    INDIR $72
+    INDIR W_WindowManager_ContentsAttributes
+    STR
+    POPALL
+    INDIR W_WindowManager_ContentsAttributes
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $4
+    OR
+    STR
+    POPALL
+    ARFREE
+    NPREF TMAPSAV
+    POPALL
     ARFREE
     IMMED $0
     ENOP $2D
@@ -1959,6 +1992,13 @@
     ENOP $2D
     DB STR_88_1595
     NPREF WINCHOICE
+    POPALL
+    ARFREE
+    NPREF UO $85
+    POPALL
+    INDIR W_WindowManager_ContentsAttributes
+    INDIR $72
+    STR
     POPALL
     ARFREE
     IMMED $0
@@ -3889,6 +3929,19 @@
     IMMED $0
     CMP_LEQ
     JMPT .sub_88_2c5e ;$2c5e
+    INDIR $72
+    INDIR W_WindowManager_ContentsAttributes
+    STR
+    POPALL
+    INDIR W_WindowManager_ContentsAttributes
+    INDIR W_WindowManager_ContentsAttributes
+    IMMED $4
+    OR
+    STR
+    POPALL
+    ARFREE
+    NPREF TMAPSAV
+    POPALL
     ARFREE
     IMMED $0
     ENOP $2D
@@ -3927,6 +3980,13 @@
     ENOP $2D
     DB STR_88_2C29
     NPREF WINCHOICE
+    POPALL
+    ARFREE
+    NPREF UO $85
+    POPALL
+    INDIR W_WindowManager_ContentsAttributes
+    INDIR $72
+    STR
     POPALL
     ARFREE
     IMMED $0

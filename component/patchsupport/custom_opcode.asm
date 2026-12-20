@@ -18,3 +18,14 @@ PatchSupport_OpCustom::
     jp PatchSupport_PointCutByID
     
 PatchSupport_OpCustom_END::
+
+SECTION "Patch Support Centered Text", ROM0[$3DF4]
+PatchSupport_PrintText::
+    ldh a, [H_System_CurrentROMBank]
+    push af
+    call WindowManager_PrintText
+    pop af
+    rst $0
+    ret
+
+ASSERT @ <= $3E00

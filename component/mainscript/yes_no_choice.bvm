@@ -8,12 +8,12 @@ MainScript_YesNoChoice::
     INDIR W_MobileMenu_ActiveScreen
     IMMED $22
     SUB
-    IMMED $3
+    IMMED $4
     CMP_LT
     INDIR W_MobileMenu_ActiveScreen
     IMMED $37
     SUB
-    IMMED $3
+    IMMED $6
     CMP_LT
     AND
     JMPT .shopping_font
@@ -22,6 +22,10 @@ MainScript_YesNoChoice::
     INDIR W_MobileMenu_ActiveScreen
     IMMED $39
     CMP_NEQ
+    JMPT .shopping_standard_font
+    INDIR $447
+    IMMED $18
+    CMP_GEQ
     JMPT .shopping_standard_font
     IMMED $1EE
     IMMED $1F3
@@ -43,12 +47,12 @@ MainScript_YesNoChoice::
     INDIR W_MobileMenu_ActiveScreen
     IMMED $22
     SUB
-    IMMED $3
+    IMMED $4
     CMP_LT
     INDIR W_MobileMenu_ActiveScreen
     IMMED $37
     SUB
-    IMMED $3
+    IMMED $6
     CMP_LT
     AND
     JMPT .shopping_font_done

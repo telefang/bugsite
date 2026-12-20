@@ -88,6 +88,10 @@ NameInput_SelectName::
     RET
 
 NameInput_DrawScreen::
+    INDIR $176
+    IMMED $FFFF
+    STR
+    POPALL
     ARFREE
     IMMED $21C
     ENOP $2D
@@ -550,6 +554,9 @@ sub_103_3f1::
     IMMED $4
     CMP_NEQ
     JMPT .sub_103_46b ;$46b
+    ARFREE
+    JAL NameInput_ClearCursor
+    POPALL
     INDIR $178
     IMMED $0
     STR
@@ -654,6 +661,9 @@ sub_103_4ca::
     IMMED $4
     CMP_NEQ
     JMPT .sub_103_54b ;$54b
+    ARFREE
+    JAL NameInput_ClearCursor
+    POPALL
     INDIR $15D
     IMMED $0
     STR
@@ -673,6 +683,9 @@ sub_103_4ca::
     IMMED $8
     CMP_NEQ
     JMPT .sub_103_575 ;$575
+    ARFREE
+    JAL NameInput_ClearCursor
+    POPALL
     INDIR $15D
     IMMED $1
     STR
@@ -2145,13 +2158,17 @@ sub_103_4ca::
     RET
 
 NameInput_DrawKeyboard::
+    INDIR $17A
+    INDIR $176
+    CMP_EQ
+    JMPT .keyboardReady
     ARFREE
     NPREF TMAPSAV
     POPALL
     INDIR $17A
     IMMED $0
     CMP_NEQ
-    JMPT .drawKatakanaKeyboard ;$10c0
+    JMPT .drawKatakanaKeyboard
 
 .drawHiraganaKeyboard
     ARFREE
@@ -2224,51 +2241,7 @@ NameInput_DrawKeyboard::
     DB STR_103_106F
     NPREF PRINT
     POPALL
-    ARFREE
-    IMMED $1
-    ENOP $2D
-    IMMED $F
-    NPREF SCRCURS
-    POPALL
-    ARFREE
-    IMMED $138
-    IMMED $148
-    VWFENABLE
-    DB STR_103_1092
-    NPREF PRINT
-    POPALL
-    ARFREE
-    IMMED $1
-    ENOP $2D
-    IMMED $10
-    NPREF SCRCURS
-    POPALL
-    ARFREE
-    VWFDISABLE
-    DB $20
-    PRINT
-    IMMED $148
-    IMMED $150
-    VWFENABLE
-    DB STR_103_10AC
-    NPREF PRINT
-    POPALL
-    IMMED $8
-    ENOP $2D
-    IMMED $10
-    NPREF SCRCURS
-    POPALL
-    VWFDISABLE
-    DB $20
-    PRINT
-    IMMED $150
-    IMMED $158
-    VWFENABLE
-    DB STR_103_10AC_2
-    NPREF PRINT
-    POPALL
-    VWFDISABLE
-    JMP .finalizeKeyboard ;$11ec
+    JMP .drawControls
 
 .drawKatakanaKeyboard
     ARFREE
@@ -2341,6 +2314,12 @@ NameInput_DrawKeyboard::
     DB STR_103_119E
     NPREF PRINT
     POPALL
+
+.drawControls
+    INDIR $176
+    IMMED $FFFF
+    CMP_NEQ
+    JMPT .drawCaseControl
     ARFREE
     IMMED $1
     ENOP $2D
@@ -2349,27 +2328,12 @@ NameInput_DrawKeyboard::
     POPALL
     ARFREE
     IMMED $138
-    IMMED $148
+    IMMED $147
     VWFENABLE
-    DB STR_103_11C1
+    DB STR_103_1092
     NPREF PRINT
     POPALL
     ARFREE
-    IMMED $1
-    ENOP $2D
-    IMMED $10
-    NPREF SCRCURS
-    POPALL
-    ARFREE
-    VWFDISABLE
-    DB $20
-    PRINT
-    IMMED $148
-    IMMED $150
-    VWFENABLE
-    DB STR_103_11DB ;To UPPER
-    NPREF PRINT
-    POPALL
     IMMED $8
     ENOP $2D
     IMMED $10
@@ -2379,17 +2343,53 @@ NameInput_DrawKeyboard::
     DB $20
     PRINT
     IMMED $150
-    IMMED $158
+    IMMED $157
     VWFENABLE
-    DB STR_103_11DB_2 ;Confirm
+    DB STR_103_10AC_2
     NPREF PRINT
     POPALL
     VWFDISABLE
 
+.drawCaseControl
+    ARFREE
+    IMMED $1
+    ENOP $2D
+    IMMED $10
+    NPREF SCRCURS
+    POPALL
+    VWFDISABLE
+    DB $20
+    PRINT
+    INDIR $17A
+    IMMED $0
+    CMP_NEQ
+    JMPT .drawUpperControl
+    IMMED $148
+    IMMED $14F
+    VWFENABLE
+    DB STR_103_10AC
+    NPREF PRINT
+    POPALL
+    JMP .finalizeKeyboard
+
+.drawUpperControl
+    IMMED $158
+    IMMED $15F
+    VWFENABLE
+    DB STR_103_11DB
+    NPREF PRINT
+    POPALL
+
 .finalizeKeyboard
+    VWFDISABLE
+    INDIR $176
+    INDIR $17A
+    STR
+    POPALL
     ARFREE
     NPREF UO $85
     POPALL
+.keyboardReady
     RET
 
 NameInput_PrintCurrentName::
@@ -2668,3 +2668,24 @@ NameInput_ClearCurrentChara::
 .return
     RET
     FGAME
+
+NameInput_ClearCursor:
+    ARFREE
+    INDIR W_WindowManager_PokeXPreserve
+    INDIR $15C
+    INDIR $1C
+    MUL
+    ADD
+    ENOP $2D
+    INDIR W_WindowManager_PokeYPreserve
+    INDIR $15D
+    INDIR $1D
+    MUL
+    ADD
+    NPREF SCRCURS
+    POPALL
+    ARFREE
+    DB $20
+    NPREF PRINT
+    POPALL
+    RET

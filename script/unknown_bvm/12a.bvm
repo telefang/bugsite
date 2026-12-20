@@ -5,6 +5,11 @@
     ARFREE
     NPREF WINCLR
     POPALL
+    ARFREE
+    IMMED $14
+    IMMED $F000
+    VWFCACHE
+    POPALL
     INDIR W_MainScript_PortraitID
     IMMED $8
     STR
@@ -69,48 +74,23 @@
     JMP .sub_12a_2b ;$2b
 
 .sub_12a_8a
+    ARFREE
+    IMMED $17
+    IMMED $F000
+    VWFCACHE
+    POPALL
     RET
 
 .sub_12a_8b
-    INDIR W_WindowManager_ContentsAttributes
-    IMMED $2
-    IMMED $4
-    OR
-    IMMED $10
-    OR
-    STR
-    POPALL
+    ARFREE
     INDIR $173
     IMMED $1
     AND
-    IMMED $0
-    CMP_NEQ
-    JMPT .sub_12a_ce ;$ce
-    ARFREE
-    IMMED $0
-    ENOP $2D
-    IMMED $0
-    NPREF WINCURS
+    IMMED $15
+    ADD
+    IMMED $F000
+    VWFCACHE
     POPALL
-    ARFREE
-    DB STR_12A_B7
-    NPREF PRINT
-    POPALL
-    JMP .sub_12a_ee ;$ee
-
-.sub_12a_ce
-    ARFREE
-    IMMED $0
-    ENOP $2D
-    IMMED $0
-    NPREF WINCURS
-    POPALL
-    ARFREE
-    DB STR_12A_DA
-    NPREF PRINT
-    POPALL
-
-.sub_12a_ee
     INDIR W_WindowManager_ContentsAttributes
     IMMED $0
     STR
